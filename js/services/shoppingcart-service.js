@@ -88,15 +88,43 @@ class ShoppingCartService {
         h1.innerText = "Cart";
         cartHeader.appendChild(h1);
 
-        const button = document.createElement("button");
-        button.classList.add("btn")
-        button.classList.add("btn-danger")
-        button.innerText = "Clear";
-        button.addEventListener("click", () => this.clearCart());
-        cartHeader.appendChild(button)
+        const buttonDiv = document.createElement("div");
+        buttonDiv.classList.add("d-flex", "gap-2");
+
+        const clearButton = document.createElement("button");
+        clearButton.classList.add("btn", "btn-danger");
+        clearButton.innerText = "Clear";
+        clearButton.addEventListener("click", () => this.clearCart());
+        buttonDiv.appendChild(clearButton);
+
+        if (this.cart.items.length > 0)
+        {
+            const checkoutButton = document.createElement("button");
+            checkoutButton.classList.add("btn", "btn-success");
+            checkoutButton.innerText = "Checkout";
+            checkoutButton.addEventListener("click", () => this.checkout());
+            buttonDiv.appendChild(checkoutButton);
+        }
+
+        cartHeader.appendChild(buttonDiv);
 
         contentDiv.appendChild(cartHeader)
+
+        const totalDiv = document.createElement("h3");
+        totalDiv.classList.add("cart-total");
+        totalDiv.innerText = `Total: $${Number(this.cart.total || 0).toFixed(2)}`;
+        contentDiv.appendChild(totalDiv);
+
         main.appendChild(contentDiv);
+
+        if (this.cart.items.length === 0)
+        {
+            const emptyMsg = document.createElement("p");
+            emptyMsg.classList.add("mt-3");
+            emptyMsg.innerText = "Your cart is currently empty. Add some items from the store to get started!";
+            contentDiv.appendChild(emptyMsg);
+            return;
+        }
 
         // let parent = document.getElementById("cart-item-list");
         this.cart.items.forEach(item => {
@@ -153,10 +181,13 @@ class ShoppingCartService {
                      total: 0
                  }
 
-                 this.cart.total = response.data.total;
+                 if (response.data && response.data.items)
+                 {
+                     this.cart.total = response.data.total || 0;
 
-                 for (const [key, value] of Object.entries(response.data.items)) {
-                     this.cart.items.push(value);
+                     for (const [key, value] of Object.entries(response.data.items)) {
+                         this.cart.items.push(value);
+                     }
                  }
 
                  this.updateCartDisplay()
@@ -171,6 +202,41 @@ class ShoppingCartService {
 
                  templateBuilder.append("error", data, "errors")
              })
+    }
+
+    checkout()
+    {
+        const url = `${config.baseUrl}/orders`;
+
+        axios.post(url, {})
+             .then(response => {
+                 const orderId = response.data && response.data.orderId;
+
+                 this.cart = {
+                     items: [],
+                     total: 0
+                 };
+
+                 this.updateCartDisplay();
+                 this.loadCartPage();
+
+                 const data = {
+                     message: (orderId !== undefined && orderId !== null)
+                         ? `Order #${orderId} placed successfully!`
+                         : "Order placed successfully!"
+                 };
+
+                 templateBuilder.append("message", data, "errors");
+             })
+             .catch(error => {
+                 const serverMessage = error.response && error.response.data
+                     && (error.response.data.message || (typeof error.response.data === "string" ? error.response.data : ""));
+                 const data = {
+                     error: serverMessage || "Checkout failed. Please ensure your cart is not empty and your profile details are complete."
+                 };
+
+                 templateBuilder.append("error", data, "errors");
+             });
     }
 
     updateCartDisplay()
