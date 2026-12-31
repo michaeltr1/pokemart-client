@@ -1,7 +1,21 @@
-
-<div class="filter-box">
-  &nbsp;
-
+<div class="filter-box profile-sidebar">
+  <div class="filter-header">
+    <span class="backpack-badge" aria-hidden="true">
+      <svg viewBox="0 0 36 36" width="28" height="28">
+        <circle cx="18" cy="18" r="16" fill="#fef08a" stroke="#0f4c5c" stroke-width="2"/>
+        <path d="M8 16 C8 9 28 9 28 16 Z" fill="#ef4444" stroke="#0f4c5c" stroke-width="1.8"/>
+        <path d="M14 14 A4 4 0 0 1 22 14 Z" fill="#ffffff"/>
+        <circle cx="14" cy="21" r="1.6" fill="#0f4c5c"/>
+        <circle cx="22" cy="21" r="1.6" fill="#0f4c5c"/>
+        <path d="M15 25 Q18 28 21 25" fill="none" stroke="#0f4c5c" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </span>
+    <div>
+      <h3>Trainer Profile</h3>
+      <span class="filter-subtitle">Shipping &amp; Order History</span>
+    </div>
+  </div>
+  <p class="cart-sidebar-note">Keep your shipping address up to date for fast PokéMart checkout and review your past orders anytime.</p>
 </div>
 <div id="content" class="content-form">
   <h1>Profile</h1>
@@ -38,5 +52,17 @@
     <label for="zip">Zip</label>
   </div>
 
-  <button class="btn btn-outline-danger" onclick="saveProfile()">Update</button>
+  <div>
+    <button class="btn btn-outline-danger" onclick="saveProfile()">Update</button>
+  </div>
+
+  <section id="order-history-section" class="order-history-section" aria-label="Order History">
+    <div class="order-history-header">
+      <h2><i class="fa-solid fa-receipt"></i> Order History</h2>
+      <span id="order-history-count" class="catalog-count">0 Orders</span>
+    </div>
+    <div id="order-history-list" class="order-history-list">
+      <p class="order-history-loading">Loading your PokéMart orders...</p>
+    </div>
+  </section>
 </div>

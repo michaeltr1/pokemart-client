@@ -1,18 +1,29 @@
-
 <div class="filter-box cart-sidebar">
   <div class="filter-header">
-    <h3>Trainer Bag</h3>
-    <span class="filter-subtitle">Review your PokéMart items</span>
+    <span class="backpack-badge" aria-hidden="true">
+      <svg viewBox="0 0 36 36" width="28" height="28">
+        <path d="M13 10 V7 C13 5 23 5 23 7 V10" fill="none" stroke="#991b1b" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="7" y="10" width="22" height="21" rx="6" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+        <rect x="11" y="19" width="14" height="8" rx="3" fill="#fca5a5" stroke="#991b1b" stroke-width="1.6"/>
+        <line x1="11" y1="15" x2="25" y2="15" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="18" cy="15" r="2" fill="#facc15" stroke="#991b1b" stroke-width="1.2"/>
+      </svg>
+    </span>
+    <div>
+      <h3>Trainer Bag</h3>
+      <span class="filter-subtitle">Ready for checkout</span>
+    </div>
   </div>
-  <p class="cart-sidebar-note">Verify your quantities and profile shipping details before checking out.</p>
+  <p class="cart-sidebar-note">Double-check your items and Trainer Profile shipping details before placing your PokéMart order!</p>
 </div>
 <div id="content" class="content-form">
   <div class="cart-header">
     <h1>Cart</h1>
-    <button class="btn btn-danger" onclick="clearCart()">Clear</button>
+    <div class="d-flex gap-2">
+      <button type="button" class="btn btn-danger" onclick="clearCart()">Clear</button>
+      <button type="button" class="btn btn-success" onclick="checkoutCart()">Checkout</button>
+    </div>
   </div>
   <div id="cart-item-list">
   </div>
 </div>
-
-

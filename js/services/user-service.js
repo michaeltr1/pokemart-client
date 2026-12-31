@@ -37,7 +37,7 @@ class UserService {
         if(user)
         {
             this.currentUser = JSON.parse(user);
-            axios.defaults.headers.common = {'Authorization': `Bearer ${this.currentUser.token}`}
+            axios.defaults.headers.common['Authorization'] = `Bearer ${this.currentUser.token}`;
         }
     }
 
@@ -78,30 +78,66 @@ class UserService {
                 loggedout: !this.isLoggedIn()
             };
 
-        templateBuilder.build('header', user, 'header-user');
+        templateBuilder.build('header', user, 'header-user', () => {
+            if (cartService)
+            {
+                cartService.updateCartDisplay();
+            }
+        });
     }
 
     register (username, password, confirm)
     {
         const url = `${config.baseUrl}/register`;
-        const register = {
+        const registerPayload = {
             username: username,
             password: password,
             confirmPassword: confirm,
             role: 'USER'
         };
 
-        axios.post(url, register)
-             .then(response => {
-                 console.log(response.data)
+        return axios.post(url, registerPayload)
+             .then(() => {
+                 if (typeof hideModalForm === "function")
+                 {
+                     hideModalForm();
+                 }
+
+                 this.login(username, password);
+
+                 templateBuilder.append("message", {
+                     message: `Account created! Welcome to PokéMart, ${username}!`
+                 }, "errors");
              })
             .catch(error => {
+                const status = error.response ? error.response.status : null;
+                const respData = error.response ? error.response.data : null;
+                const serverMsg = (respData && typeof respData === "object" && respData.message)
+                    ? respData.message
+                    : (typeof respData === "string" ? respData.trim() : "");
 
-                const data = {
-                    error: "User registration failed."
-                };
+                let friendlyError = "User registration failed. Please try again.";
+                if (status === 409 || /exist|taken|duplicate/i.test(serverMsg))
+                {
+                    friendlyError = "That username is already taken — try another one.";
+                }
+                else if (serverMsg)
+                {
+                    friendlyError = serverMsg;
+                }
+                else if (status === 400)
+                {
+                    friendlyError = "That username is already taken or invalid — try another one.";
+                }
 
-                templateBuilder.append("error", data, "errors")
+                if (typeof showRegisterInlineError === "function")
+                {
+                    showRegisterInlineError(friendlyError);
+                }
+                else
+                {
+                    templateBuilder.append("error", { error: friendlyError }, "errors");
+                }
             });
     }
 
@@ -115,10 +151,10 @@ class UserService {
 
         axios.post(url, login)
             .then(response => {
-                this.saveUser(response.data)
+                this.saveUser(response.data);
+                axios.defaults.headers.common['Authorization'] = `Bearer ${this.currentUser.token}`;
                 this.setHeaderLogin();
 
-                axios.defaults.headers.common = {'Authorization': `Bearer ${this.currentUser.token}`}
                 productService.enableButtons();
                 cartService.loadCart();
             })
@@ -134,12 +170,23 @@ class UserService {
     logout()
     {
         localStorage.removeItem('user');
-        axios.defaults.headers.common = {'Authorization': `bearer ${this.currentUser.token}`}
+        delete axios.defaults.headers.common['Authorization'];
         this.currentUser = {};
+
+        if (cartService)
+        {
+            cartService.lastOrderConfirmation = null;
+            cartService.cart = {
+                items: [],
+                total: 0
+            };
+            cartService.updateCartDisplay();
+        }
 
         this.setHeaderLogin();
 
         productService.enableButtons();
+        loadHome();
     }
 
 }
