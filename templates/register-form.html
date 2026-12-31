@@ -2,12 +2,15 @@
   <div class="modal-dialog" role="document">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Create Trainer Account</h5>
-        <button type="button" class="btn-close" onclick="hideModalForm()" data-bs-dismiss="modal" aria-label="Close">
+        <h5 class="modal-title">Create an Account</h5>
+        <button type="button" class="btn-close" onclick="cancelAuthModal()" data-bs-dismiss="modal" aria-label="Close">
           <span aria-hidden="true"></span>
         </button>
       </div>
       <div class="modal-body">
+        <div id="register-required-banner" class="auth-required-banner hidden" role="status">
+          &#128274; Create an Account Required &mdash; Create a Trainer account (or log in) to add items to your bag!
+        </div>
         <div id="register-error" class="auth-inline-error hidden" role="alert"></div>
 
         <div class="form-floating mb-3">
@@ -50,11 +53,11 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" onclick="hideModalForm()">Cancel</button>
+        <button type="button" class="btn btn-secondary" onclick="cancelAuthModal()">Cancel</button>
         <button type="button" id="register-submit-btn" class="btn cta-pill btn-poke-red auth-modal-cta" onclick="registerUser()">Create Account</button>
       </div>
       <div class="auth-switch-footer">
-        Already have an account? <a href="#" onclick="showLoginForm(); return false;">Log in</a>
+        Already have an account? <a href="#" onclick="showLoginForm(true); return false;">Log In</a>
       </div>
     </div>
   </div>

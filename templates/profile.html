@@ -18,7 +18,23 @@
   <p class="cart-sidebar-note">Keep your shipping address up to date for fast PokéMart checkout and review your past orders anytime.</p>
 </div>
 <div id="content" class="content-form">
-  <h1>Profile</h1>
+  <div class="profile-identity-bar">
+    <button type="button" id="profile-avatar-btn" class="profile-avatar-large" title="Change Pokémon Avatar" aria-label="Change Pokémon Avatar" onclick="avatarService.openPicker()">
+      <span id="profile-avatar-frame" class="profile-avatar-frame"></span>
+      <span class="avatar-edit-badge avatar-edit-badge-lg" aria-hidden="true"><i class="fa-solid fa-camera"></i></span>
+    </button>
+    <div class="profile-identity-meta">
+      <h1 class="profile-identity-heading">Profile</h1>
+      <div class="profile-identity-sub">
+        <span id="profile-trainer-username" class="profile-username-tag">Trainer</span>
+        <span class="pill-sep">&bull;</span>
+        <span id="profile-avatar-name" class="profile-avatar-label">Pikachu</span>
+      </div>
+    </div>
+    <button type="button" id="profile-change-avatar-btn" class="btn profile-change-avatar-btn" onclick="avatarService.openPicker()">
+      <i class="fa-solid fa-camera"></i> Change Avatar
+    </button>
+  </div>
   <div class="form-floating mb-3">
     <input type="text" class="form-control" id="firstName" value='{{firstName}}'>
     <label for="firstName">First Name</label>

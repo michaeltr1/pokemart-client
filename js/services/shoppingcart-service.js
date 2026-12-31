@@ -36,6 +36,7 @@ class ShoppingCartService {
 
     lastOrderConfirmation = null;
     selectedShippingId = "standard";
+    pendingProductId = null;
 
     getAuthToken()
     {
@@ -84,10 +85,39 @@ class ShoppingCartService {
         return SHIPPING_TIERS.find(t => t.id === this.selectedShippingId) || SHIPPING_TIERS[0];
     }
 
-    addToCart(productId, sourceButton)
+    resolveSourceButton(eventOrButton)
     {
+        if (!eventOrButton) return null;
+        if (eventOrButton.currentTarget) return eventOrButton.currentTarget;
+        if (eventOrButton.target)
+        {
+            return typeof eventOrButton.target.closest === "function"
+                ? (eventOrButton.target.closest("button") || eventOrButton.target)
+                : eventOrButton.target;
+        }
+        if (eventOrButton.tagName) return eventOrButton;
+        return null;
+    }
+
+    addToCart(productId, eventOrButton, showConfirmationToast)
+    {
+        if (typeof userService === "undefined" || !userService || !userService.isLoggedIn())
+        {
+            this.pendingProductId = productId;
+            if (typeof soundService !== "undefined" && soundService)
+            {
+                soundService.playError();
+            }
+            if (typeof showRegisterForm === "function")
+            {
+                showRegisterForm(true);
+            }
+            return;
+        }
+
         const url = `${config.baseUrl}/cart/products/${productId}`;
         const headers = this.getAuthHeaders();
+        const sourceButton = this.resolveSourceButton(eventOrButton);
 
         if (sourceButton && headers.Authorization && typeof trainerThrow !== "undefined" && trainerThrow)
         {
@@ -99,6 +129,17 @@ class ShoppingCartService {
                 this.lastOrderConfirmation = null;
                 this.setCart(response.data);
                 this.updateCartDisplay();
+
+                if (showConfirmationToast)
+                {
+                    if (typeof trainerThrow !== "undefined" && trainerThrow && typeof trainerThrow.triggerCartCatchPop === "function")
+                    {
+                        trainerThrow.triggerCartCatchPop();
+                    }
+                    templateBuilder.append("message", {
+                        message: "Item added to your PokéMart bag!"
+                    }, "errors");
+                }
             })
             .catch(error => {
                 console.error("Add to cart failed:", error.response?.status, error.response?.data, error);
@@ -542,6 +583,10 @@ class ShoppingCartService {
     selectShippingTier(tierId)
     {
         this.selectedShippingId = tierId || "standard";
+        if (typeof soundService !== "undefined" && soundService)
+        {
+            soundService.playBlip();
+        }
 
         document.querySelectorAll(".shipping-tier-card").forEach(card => {
             const isMatch = card.getAttribute("data-tier-id") === this.selectedShippingId;
@@ -713,6 +758,10 @@ class ShoppingCartService {
 
         if (missingLabels.length > 0)
         {
+            if (typeof soundService !== "undefined" && soundService)
+            {
+                soundService.playError();
+            }
             if (errorBox)
             {
                 errorBox.textContent = `Please fill in the required shipping fields: ${missingLabels.join(", ")}.`;
@@ -788,6 +837,11 @@ class ShoppingCartService {
                  };
                  this.lastOrderConfirmation = confirmationMessage;
                  this.updateCartDisplay();
+
+                 if (typeof soundService !== "undefined" && soundService)
+                 {
+                     soundService.playCheckoutJingle();
+                 }
 
                  templateBuilder.append("message", { message: confirmationMessage }, "errors");
                  this.renderOrderConfirmationScreen(orderRecord || {

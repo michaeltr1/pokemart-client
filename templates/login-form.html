@@ -3,11 +3,14 @@
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title" >Login</h5>
-        <button type="button" class="btn-close" onclick="hideModalForm()" data-bs-dismiss="modal" aria-label="Close">
+        <button type="button" class="btn-close" onclick="cancelAuthModal()" data-bs-dismiss="modal" aria-label="Close">
           <span aria-hidden="true"></span>
         </button>
       </div>
       <div class="modal-body">
+        <div id="login-required-banner" class="auth-required-banner hidden" role="status">
+          &#128274; Log in to add your selected item straight to your PokéMart bag!
+        </div>
         <div class="form-floating mb-3">
           <input type="text" class="form-control" id="username" placeholder="username" onkeydown="if (event.key === 'Enter') { event.preventDefault(); login(); }">
           <label for="username">Username</label>
@@ -30,11 +33,11 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" onclick="hideModalForm()">Cancel</button>
+        <button type="button" class="btn btn-secondary" onclick="cancelAuthModal()">Cancel</button>
         <button type="button" class="btn btn-primary" onclick="login()">Login</button>
       </div>
       <div class="auth-switch-footer">
-        New Trainer? <a href="#" onclick="showRegisterForm(); return false;">Create an account</a>
+        Need an account? <a href="#" onclick="showRegisterForm(true); return false;">Create one</a>
       </div>
     </div>
   </div>

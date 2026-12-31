@@ -28,17 +28,47 @@ const MEGA_CLASS_LABELS = {
 
 let activeMegaCategory = "all";
 
-function showLoginForm()
+function showLoginForm(preservePending)
 {
+    if (!preservePending && typeof cartService !== "undefined" && cartService)
+    {
+        cartService.pendingProductId = null;
+    }
+
     templateBuilder.build('login-form', {}, 'login', () => {
+        const hasPending = Boolean(typeof cartService !== "undefined" && cartService && cartService.pendingProductId !== null && cartService.pendingProductId !== undefined);
+        const banner = document.getElementById("login-required-banner");
+        if (banner)
+        {
+            banner.classList.toggle("hidden", !hasPending);
+        }
+
         const input = document.getElementById("username");
         if (input) input.focus();
     });
 }
 
-function showRegisterForm()
+function showRegisterForm(fromAddToBag)
 {
+    if (!fromAddToBag && typeof cartService !== "undefined" && cartService)
+    {
+        cartService.pendingProductId = null;
+    }
+
     templateBuilder.build('register-form', {}, 'login', () => {
+        const hasPending = Boolean(fromAddToBag || (typeof cartService !== "undefined" && cartService && cartService.pendingProductId !== null && cartService.pendingProductId !== undefined));
+        const banner = document.getElementById("register-required-banner");
+        if (banner)
+        {
+            banner.classList.toggle("hidden", !hasPending);
+        }
+
+        const submitBtn = document.getElementById("register-submit-btn");
+        if (submitBtn)
+        {
+            submitBtn.innerText = hasPending ? "Create Account & Add to Bag" : "Create Account";
+        }
+
         const input = document.getElementById("reg-username");
         if (input) input.focus();
     });
@@ -49,8 +79,21 @@ function hideModalForm()
     templateBuilder.clear('login');
 }
 
+function cancelAuthModal()
+{
+    if (typeof cartService !== "undefined" && cartService)
+    {
+        cartService.pendingProductId = null;
+    }
+    hideModalForm();
+}
+
 function showRegisterInlineError(message)
 {
+    if (typeof soundService !== "undefined" && soundService)
+    {
+        soundService.playError();
+    }
     const errEl = document.getElementById("register-error");
     if (errEl)
     {
@@ -176,6 +219,11 @@ function loadHome(afterBuildCallback)
         {
             aboutLink.href = config.linkedinUrl;
         }
+        const githubLink = document.getElementById("about-github-link");
+        if (githubLink && config && config.githubUrl)
+        {
+            githubLink.href = config.githubUrl;
+        }
 
         renderBoardNotes();
 
@@ -189,6 +237,72 @@ function loadHome(afterBuildCallback)
             afterBuildCallback();
         }
     });
+}
+
+function pickDiverseHeroShowcase(list)
+{
+    if (!Array.isArray(list) || list.length === 0) return [];
+
+    const usedIds = new Set();
+    const picks = [];
+
+    const addPick = (product, tagLabel, tagClass) => {
+        if (!product || usedIds.has(product.productId)) return false;
+        usedIds.add(product.productId);
+        picks.push({ product, tagLabel, tagClass });
+        return true;
+    };
+
+    // Card 1: Mousepad / Desk Mat ("Desk Gear")
+    const mousepad = list.find(p =>
+        /mouse\s*pad|desk\s*mat/i.test(p.name || "") || /mousepad/i.test(p.imageUrl || "")
+    ) || list.find(p =>
+        p.basicClassSlug === "collectibles" && /desk|mat|pad/i.test(p.name || "")
+    ) || list.find(p => p.basicClassSlug === "collectibles");
+    addPick(mousepad, "Desk Gear", "tag-desk");
+
+    // Card 2: 1 Standout Flagship Video Game (excluding God of War, Super Mario Odyssey, Forza Horizon 5)
+    const excludedGames = /god of war|mario odyssey|forza horizon/i;
+    const videoGames = list.filter(p => p.basicClassSlug === "video-games" && !excludedGames.test(p.name || ""));
+    const flagshipGame = videoGames.find(p =>
+        /zelda|breath of the wild/i.test(p.name || "") || /zelda-botw/i.test(p.imageUrl || "")
+    ) || videoGames.find(p =>
+        /elden ring/i.test(p.name || "") || /elden-ring/i.test(p.imageUrl || "")
+    ) || videoGames.find(p => p.featured === true) || videoGames[0];
+    addPick(flagshipGame, "Video Game", "tag-game");
+
+    // Card 3: Distinct non-game, non-mousepad setup gear (Headset / Keyboard / Pro Controller)
+    const gearPool = list.filter(p =>
+        !usedIds.has(p.productId) &&
+        p.basicClassSlug !== "video-games" &&
+        !/mouse\s*pad|desk\s*mat/i.test(p.name || "")
+    );
+    const thirdGear = gearPool.find(p =>
+        /headset/i.test(p.name || "") || /headset/i.test(p.imageUrl || "")
+    ) || gearPool.find(p =>
+        /keyboard/i.test(p.name || "") || /keyboard/i.test(p.imageUrl || "")
+    ) || gearPool.find(p =>
+        p.basicClassSlug === "controllers"
+    ) || gearPool.find(p =>
+        p.basicClassSlug === "pc-gear"
+    ) || gearPool[0];
+
+    if (thirdGear)
+    {
+        const thirdTag = thirdGear.basicClassSlug === "controllers"
+            ? "Controller"
+            : (thirdGear.subCategory === "Audio" || /headset|mic/i.test(thirdGear.name || "") ? "Audio Gear" : "PC Gear");
+        addPick(thirdGear, thirdTag, "tag-gear");
+    }
+
+    // Safety fallback if test list has fewer than 3 products
+    for (const p of list)
+    {
+        if (picks.length >= 3) break;
+        addPick(p, p.basicClass || "Featured", "tag-gear");
+    }
+
+    return picks;
 }
 
 function hydrateLandingProducts(products)
@@ -205,15 +319,15 @@ function hydrateLandingProducts(products)
     setCountText("bento-count-pc-gear", counts["pc-gear"]);
     setCountText("bento-count-collectibles", counts.collectibles);
 
-    // Hero floating 3-product showcase
+    // Hero floating 3-product diverse showcase (1 Mousepad, 1 Flagship Video Game, 1 Distinct Gear/Audio item)
     const showcase = document.getElementById("hero-showcase");
     if (showcase)
     {
-        const featured = list.filter(p => p.featured === true);
-        const picks = (featured.length >= 3 ? featured : list).slice(0, 3);
+        const picks = pickDiverseHeroShowcase(list);
         showcase.innerHTML = "";
 
-        picks.forEach((product, idx) => {
+        picks.forEach((entry, idx) => {
+            const product = entry.product;
             const card = document.createElement("button");
             card.type = "button";
             card.className = `hero-float-card hero-float-${idx + 1}`;
@@ -232,6 +346,12 @@ function hydrateLandingProducts(products)
 
             const info = document.createElement("div");
             info.className = "hero-float-info";
+
+            const tag = document.createElement("span");
+            tag.className = `hero-float-tag ${entry.tagClass}`;
+            tag.innerText = entry.tagLabel;
+            info.appendChild(tag);
+
             const title = document.createElement("span");
             title.className = "hero-float-title";
             title.innerText = product.name;
@@ -346,8 +466,8 @@ function hydrateLandingProducts(products)
             const ctaBtn = document.createElement("button");
             ctaBtn.type = "button";
             ctaBtn.className = `btn cta-pill ${product.ctaClass || "btn-poke-red"}`;
-            ctaBtn.innerHTML = `Add to bag <i class="fa-solid fa-cart-shopping"></i>`;
-            ctaBtn.addEventListener("click", () => addToBagFromLanding(product.productId, ctaBtn));
+            ctaBtn.innerHTML = `Add to Bag <i class="fa-solid fa-cart-shopping"></i>`;
+            ctaBtn.addEventListener("click", (event) => addToBagFromLanding(product.productId, event));
             footer.appendChild(ctaBtn);
 
             card.appendChild(body);
@@ -357,14 +477,9 @@ function hydrateLandingProducts(products)
     }
 }
 
-function addToBagFromLanding(productId, buttonEl)
+function addToBagFromLanding(productId, eventOrButton)
 {
-    if (!userService || !userService.isLoggedIn())
-    {
-        showLoginForm();
-        return;
-    }
-    cartService.addToCart(productId, buttonEl);
+    cartService.addToCart(productId, eventOrButton);
 }
 
 function openProfileOrLogin()
@@ -662,6 +777,10 @@ function clearMegaForceClose()
 
 function openShopFromMega(slug)
 {
+    if (typeof soundService !== "undefined" && soundService)
+    {
+        soundService.playBlip();
+    }
     closeMegaMenu();
     loadShop(slug || "all");
 }
@@ -781,6 +900,10 @@ function syncFilterControls()
 
 function selectBasicClass(basicClassSlug, backendCategoryId)
 {
+    if (typeof soundService !== "undefined" && soundService)
+    {
+        soundService.playBlip();
+    }
     const catId = backendCategoryId !== undefined ? Number(backendCategoryId) : 0;
     const categorySelect = document.getElementById("category-select");
     if (categorySelect)
