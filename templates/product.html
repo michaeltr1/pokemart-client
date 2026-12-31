@@ -1,19 +1,43 @@
 {{#products}}
-<div class="product">
-    <div>
-        <h4>{{name}}</h4>
-        <div class="photo">
-            <img src="./images/products/{{imageUrl}}" alt=""
-                onclick="showImageDetailForm(`{{name}}`,'./images/products/{{imageUrl}}')">
-            <h4 class="price">${{price}}</h4>
-        </div>
-        <div>
-            <p>{{description}}</p>
+<div class="product {{cardTintClass}}" data-category="{{categoryId}}" data-basic-class="{{basicClassSlug}}">
+    <div class="product-body">
+        <div class="photo-banner">
+            <div class="corner-ribbon {{ribbonClass}}">{{ribbonText}}</div>
+            <img src="{{imageSrc}}" alt="{{name}}" data-image-url="{{imageUrl}}"
+                onerror="this.onerror=null;this.src='{{fallbackImageSrc}}';"
+                onclick="showImageDetailForm(`{{name}}`,this.src)">
         </div>
 
+        <div class="product-badges">
+            <span class="badge-pill class-badge class-{{basicClassSlug}}">{{basicClass}}</span>
+            {{#hasSecondaryBadge}}
+            <span class="pill-sep">&bull;</span>
+            <span class="badge-pill subclass-badge">{{secondaryBadge}}</span>
+            {{/hasSecondaryBadge}}
+        </div>
+
+        <h4 class="product-title" title="{{name}}">{{name}}</h4>
+        <div class="product-description">
+            <p>{{description}}</p>
+        </div>
     </div>
-    <div class="add-button">
-        <button class="btn btn-success" onclick="cartService.addToCart({{productId}})">Add to Cart</button>
+
+    <div class="product-footer">
+        <div class="price-stock-row">
+            <h4 class="price {{priceColorClass}}">{{priceDisplay}}</h4>
+            <span class="stock-pill {{stockPillClass}}">{{stockPillText}}</span>
+        </div>
+        <div class="add-button">
+            <button class="btn cta-pill {{ctaClass}}" onclick="cartService.addToCart({{productId}})">
+                Add to bag <i class="fa-solid fa-cart-shopping"></i>
+            </button>
+        </div>
     </div>
 </div>
 {{/products}}
+{{#isEmpty}}
+<div class="empty-catalog">
+    <h4>No matching items in the PokéMart!</h4>
+    <p>Try clearing your search, widening the price range, or picking another Class or Sub-Class.</p>
+</div>
+{{/isEmpty}}

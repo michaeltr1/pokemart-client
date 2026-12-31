@@ -1,15 +1,102 @@
-
 {{#loggedin}}
 <div id="links">
-    <img src="./images/logo.svg" alt="videogamestore logo">
-    <a href="#" onclick="loadHome()">Home</a>
-    <a href="#" onclick="editProfile()">Profile</a>
-    <a href="#" onclick="showCart()">View Cart</a>
+    <a href="#" class="brand-logo" onclick="loadHome(); return false;" aria-label="PokéMart Home">
+        <svg class="pokeball-icon" viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
+            <circle cx="20" cy="20" r="18" fill="#ffffff" stroke="#0f4c5c" stroke-width="2.8"/>
+            <path d="M2 20 A18 18 0 0 1 38 20 Z" fill="#ef4444" stroke="#0f4c5c" stroke-width="2.8"/>
+            <path d="M9 12 A12 12 0 0 1 17 7" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2.4" stroke-linecap="round"/>
+            <line x1="2" y1="20" x2="38" y2="20" stroke="#0f4c5c" stroke-width="3.2"/>
+            <circle cx="20" cy="20" r="6" fill="#ffffff" stroke="#0f4c5c" stroke-width="2.8"/>
+            <circle cx="20" cy="20" r="2.6" fill="#facc15"/>
+        </svg>
+        <span class="brand-wordmark">PokéMart</span>
+    </a>
+    <nav class="header-nav" aria-label="Primary Navigation">
+        <a href="#" class="nav-link-item active" data-nav="home" onclick="loadHome(); return false;">Home</a>
+        <div class="shop-mega-trigger" onmouseenter="openMegaMenu()" onmouseleave="clearMegaForceClose()">
+            <a href="#" class="nav-link-item" data-nav="shop" onclick="openShopFromMega('all'); return false;">
+                Shop <i class="fa-solid fa-chevron-down mega-caret"></i>
+            </a>
+            <div class="mega-menu-bridge">
+                <div class="mega-menu-panel" role="menu" aria-label="Shop Categories">
+                    <div class="mega-left">
+                        <button type="button" class="mega-cat-item active" data-mega-class="all" onmouseenter="previewMegaCategory('all')" onclick="openShopFromMega('all')">
+                            <div>
+                                <div class="mega-cat-name">All Items</div>
+                                <div class="mega-cat-sub">Full PokéMart catalog</div>
+                            </div>
+                            <span class="mega-cat-count" data-mega-count="all">62</span>
+                        </button>
+                        <button type="button" class="mega-cat-item" data-mega-class="video-games" onmouseenter="previewMegaCategory('video-games')" onclick="openShopFromMega('video-games')">
+                            <div>
+                                <div class="mega-cat-name">Video Games</div>
+                                <div class="mega-cat-sub">Console &amp; PC titles</div>
+                            </div>
+                            <span class="mega-cat-count" data-mega-count="video-games">39</span>
+                        </button>
+                        <button type="button" class="mega-cat-item" data-mega-class="controllers" onmouseenter="previewMegaCategory('controllers')" onclick="openShopFromMega('controllers')">
+                            <div>
+                                <div class="mega-cat-name">Controllers</div>
+                                <div class="mega-cat-sub">Gamepads &amp; docks</div>
+                            </div>
+                            <span class="mega-cat-count" data-mega-count="controllers">&bull;</span>
+                        </button>
+                        <button type="button" class="mega-cat-item" data-mega-class="pc-audio-gear" onmouseenter="previewMegaCategory('pc-audio-gear')" onclick="openShopFromMega('pc-audio-gear')">
+                            <div>
+                                <div class="mega-cat-name">PC &amp; Audio Gear</div>
+                                <div class="mega-cat-sub">Audio, peripherals &amp; displays</div>
+                            </div>
+                            <span class="mega-cat-count" data-mega-count="pc-audio-gear">&bull;</span>
+                        </button>
+                        <button type="button" class="mega-cat-item" data-mega-class="collectibles" onmouseenter="previewMegaCategory('collectibles')" onclick="openShopFromMega('collectibles')">
+                            <div>
+                                <div class="mega-cat-name">Collectibles</div>
+                                <div class="mega-cat-sub">Chairs, desks, RGB &amp; stands</div>
+                            </div>
+                            <span class="mega-cat-count" data-mega-count="collectibles">&bull;</span>
+                        </button>
+                    </div>
+                    <div class="mega-right">
+                        <div class="mega-right-header">
+                            <span id="mega-preview-title" class="mega-preview-title">Featured in All Items</span>
+                            <button type="button" id="mega-view-all-btn" class="mega-view-all-btn" onclick="openShopFromMega('all')">View all in All Items &rarr;</button>
+                        </div>
+                        <div id="mega-preview-grid" class="mega-preview-grid"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <a href="#" class="nav-link-item" data-nav="bestsellers" onclick="loadShop('featured'); return false;">Best Sellers</a>
+        <a href="#" class="nav-link-item" data-nav="about" onclick="scrollToAbout(); return false;">About</a>
+        <a href="#" class="nav-link-item" data-nav="profile" onclick="editProfile(); return false;">Profile</a>
+        <a href="#" class="nav-link-item" data-nav="cart" onclick="showCart(); return false;">My Gear</a>
+    </nav>
 </div>
 
-<div>
-    Welcome&nbsp;<span style="font-weight: bold">{{username}}</span>&nbsp;|&nbsp;<a href="#" onclick="userService.logout();return false;">logout</a>
-    <div class="cart" onclick="showCart()">
+<form class="header-search" role="search" onsubmit="submitSearch(event)">
+    <input type="search" id="product-search" class="search-input" placeholder="Search" aria-label="Search PokéMart products"
+           oninput="handleSearchInput(this.value)">
+    <button type="submit" class="search-submit-btn" aria-label="Submit search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+    </button>
+</form>
+
+<div class="header-actions">
+    <div class="trainer-greeting">
+        <span class="trainer-avatar" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="28" height="28">
+                <circle cx="18" cy="18" r="17" fill="#fef08a" stroke="#0f4c5c" stroke-width="2"/>
+                <path d="M8 16 C8 9 28 9 28 16 Z" fill="#ef4444" stroke="#0f4c5c" stroke-width="1.8"/>
+                <path d="M14 14 A4 4 0 0 1 22 14 Z" fill="#ffffff"/>
+                <circle cx="14" cy="21" r="1.6" fill="#0f4c5c"/>
+                <circle cx="22" cy="21" r="1.6" fill="#0f4c5c"/>
+                <path d="M15 25 Q18 28 21 25" fill="none" stroke="#0f4c5c" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+        </span>
+        <span class="welcome-text">Welcome, <strong>{{username}}</strong>!</span>
+    </div>
+    <a href="#" class="btn-logout-pill" onclick="userService.logout();return false;">Logout</a>
+    <div class="cart" onclick="showCart()" title="View Bag">
         <i class="fa-solid fa-cart-shopping"></i>
         <div id="cart-items">0</div>
     </div>
@@ -17,11 +104,100 @@
 {{/loggedin}}
 {{#loggedout}}
 <div id="links">
-    <img src="./images/logo.svg" alt="videogamestore logo">
-    <a href="#" onclick="loadHome()">Home</a>
+    <a href="#" class="brand-logo" onclick="loadHome(); return false;" aria-label="PokéMart Home">
+        <svg class="pokeball-icon" viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
+            <circle cx="20" cy="20" r="18" fill="#ffffff" stroke="#0f4c5c" stroke-width="2.8"/>
+            <path d="M2 20 A18 18 0 0 1 38 20 Z" fill="#ef4444" stroke="#0f4c5c" stroke-width="2.8"/>
+            <path d="M9 12 A12 12 0 0 1 17 7" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2.4" stroke-linecap="round"/>
+            <line x1="2" y1="20" x2="38" y2="20" stroke="#0f4c5c" stroke-width="3.2"/>
+            <circle cx="20" cy="20" r="6" fill="#ffffff" stroke="#0f4c5c" stroke-width="2.8"/>
+            <circle cx="20" cy="20" r="2.6" fill="#facc15"/>
+        </svg>
+        <span class="brand-wordmark">PokéMart</span>
+    </a>
+    <nav class="header-nav" aria-label="Primary Navigation">
+        <a href="#" class="nav-link-item active" data-nav="home" onclick="loadHome(); return false;">Home</a>
+        <div class="shop-mega-trigger" onmouseenter="openMegaMenu()" onmouseleave="clearMegaForceClose()">
+            <a href="#" class="nav-link-item" data-nav="shop" onclick="openShopFromMega('all'); return false;">
+                Shop <i class="fa-solid fa-chevron-down mega-caret"></i>
+            </a>
+            <div class="mega-menu-bridge">
+                <div class="mega-menu-panel" role="menu" aria-label="Shop Categories">
+                    <div class="mega-left">
+                        <button type="button" class="mega-cat-item active" data-mega-class="all" onmouseenter="previewMegaCategory('all')" onclick="openShopFromMega('all')">
+                            <div>
+                                <div class="mega-cat-name">All Items</div>
+                                <div class="mega-cat-sub">Full PokéMart catalog</div>
+                            </div>
+                            <span class="mega-cat-count" data-mega-count="all">62</span>
+                        </button>
+                        <button type="button" class="mega-cat-item" data-mega-class="video-games" onmouseenter="previewMegaCategory('video-games')" onclick="openShopFromMega('video-games')">
+                            <div>
+                                <div class="mega-cat-name">Video Games</div>
+                                <div class="mega-cat-sub">Console &amp; PC titles</div>
+                            </div>
+                            <span class="mega-cat-count" data-mega-count="video-games">39</span>
+                        </button>
+                        <button type="button" class="mega-cat-item" data-mega-class="controllers" onmouseenter="previewMegaCategory('controllers')" onclick="openShopFromMega('controllers')">
+                            <div>
+                                <div class="mega-cat-name">Controllers</div>
+                                <div class="mega-cat-sub">Gamepads &amp; docks</div>
+                            </div>
+                            <span class="mega-cat-count" data-mega-count="controllers">&bull;</span>
+                        </button>
+                        <button type="button" class="mega-cat-item" data-mega-class="pc-audio-gear" onmouseenter="previewMegaCategory('pc-audio-gear')" onclick="openShopFromMega('pc-audio-gear')">
+                            <div>
+                                <div class="mega-cat-name">PC &amp; Audio Gear</div>
+                                <div class="mega-cat-sub">Audio, peripherals &amp; displays</div>
+                            </div>
+                            <span class="mega-cat-count" data-mega-count="pc-audio-gear">&bull;</span>
+                        </button>
+                        <button type="button" class="mega-cat-item" data-mega-class="collectibles" onmouseenter="previewMegaCategory('collectibles')" onclick="openShopFromMega('collectibles')">
+                            <div>
+                                <div class="mega-cat-name">Collectibles</div>
+                                <div class="mega-cat-sub">Chairs, desks, RGB &amp; stands</div>
+                            </div>
+                            <span class="mega-cat-count" data-mega-count="collectibles">&bull;</span>
+                        </button>
+                    </div>
+                    <div class="mega-right">
+                        <div class="mega-right-header">
+                            <span id="mega-preview-title" class="mega-preview-title">Featured in All Items</span>
+                            <button type="button" id="mega-view-all-btn" class="mega-view-all-btn" onclick="openShopFromMega('all')">View all in All Items &rarr;</button>
+                        </div>
+                        <div id="mega-preview-grid" class="mega-preview-grid"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <a href="#" class="nav-link-item" data-nav="bestsellers" onclick="loadShop('featured'); return false;">Best Sellers</a>
+        <a href="#" class="nav-link-item" data-nav="about" onclick="scrollToAbout(); return false;">About</a>
+    </nav>
 </div>
 
-<div>
-    <a href="#"  onclick="showLoginForm();return false;">login</a>
+<form class="header-search" role="search" onsubmit="submitSearch(event)">
+    <input type="search" id="product-search" class="search-input" placeholder="Search" aria-label="Search PokéMart products"
+           oninput="handleSearchInput(this.value)">
+    <button type="submit" class="search-submit-btn" aria-label="Submit search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+    </button>
+</form>
+
+<div class="header-actions">
+    <div class="trainer-greeting">
+        <span class="trainer-avatar" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="28" height="28">
+                <circle cx="18" cy="18" r="17" fill="#fef08a" stroke="#0f4c5c" stroke-width="2"/>
+                <path d="M8 16 C8 9 28 9 28 16 Z" fill="#ef4444" stroke="#0f4c5c" stroke-width="1.8"/>
+                <path d="M14 14 A4 4 0 0 1 22 14 Z" fill="#ffffff"/>
+                <circle cx="14" cy="21" r="1.6" fill="#0f4c5c"/>
+                <circle cx="22" cy="21" r="1.6" fill="#0f4c5c"/>
+                <path d="M15 25 Q18 28 21 25" fill="none" stroke="#0f4c5c" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+        </span>
+        <span class="welcome-text">Welcome, <strong>Trainer</strong>!</span>
+    </div>
+    <a href="#" class="btn-signup-pill" onclick="showRegisterForm();return false;">Sign Up</a>
+    <a href="#" class="btn-logout-pill" onclick="showLoginForm();return false;">Login</a>
 </div>
 {{/loggedout}}

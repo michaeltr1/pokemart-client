@@ -1,43 +1,86 @@
-<div class="filter-box">
-    <h3>Filter</h3>
-
-    <div class="form-floating mb-3">
-        <select id="category-select" class="form-select" onchange="setCategory(this)">
-            <option value="0">Show All</option>
-        </select>
-        <label for="category-select">Category</label>
+<div id="filter" class="filter-box">
+    <div class="filter-header">
+        <span class="backpack-badge" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="28" height="28">
+                <path d="M13 10 V7 C13 5 23 5 23 7 V10" fill="none" stroke="#991b1b" stroke-width="2.5" stroke-linecap="round"/>
+                <rect x="7" y="10" width="22" height="21" rx="6" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+                <rect x="11" y="19" width="14" height="8" rx="3" fill="#fca5a5" stroke="#991b1b" stroke-width="1.6"/>
+                <line x1="11" y1="15" x2="25" y2="15" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"/>
+                <circle cx="18" cy="15" r="2" fill="#facc15" stroke="#991b1b" stroke-width="1.2"/>
+            </svg>
+        </span>
+        <div>
+            <h3>Filters</h3>
+            <span class="filter-subtitle">Customize your Trainer haul</span>
+        </div>
     </div>
 
-    <div class="mb-3">
-        <label for="min-price" class="form-label">Minimum Price: $<span id="min-price-display">0</span></label>
-        <input type="range" class="form-range" id="min-price" min="0" max="200" value="0"
-               oninput="document.getElementById('min-price-display').innerText = this.value"
-               onchange="setMinPrice(this)">
+    <div class="filter-card-group">
+        <div class="form-floating">
+            <select id="sort-select" class="form-select" onchange="productService.setSort(this.value)">
+                <option value="class-default" selected>Item Class (Default)</option>
+                <option value="featured">&#9733; Master Picks First</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="name-asc">Name: A to Z</option>
+                <option value="subclass-asc">Sub-Class: A to Z</option>
+            </select>
+            <label for="sort-select">Sort By</label>
+        </div>
     </div>
 
-    <div class="mb-3">
-        <label for="max-price" class="form-label">Maximum Price: $<span id="max-price-display">200</span></label>
-        <input type="range" class="form-range" id="max-price" min="0" max="200" value="200"
-               oninput="document.getElementById('max-price-display').innerText = this.value"
-               onchange="setMaxPrice(this)">
+    <div class="filter-card-group">
+        <div class="form-floating">
+            <select id="category-select" class="form-select" onchange="setCategory(this)">
+                <option value="0">Show All</option>
+            </select>
+            <label for="category-select">Category</label>
+        </div>
     </div>
 
-    <div class="form-floating mb-3">
-        <select id="subcategory-select" class="form-select" onchange="setSubcategory(this)">
-            <option value="">Show All</option>
-            <option>Action</option>
-            <option>Adventure</option>
-            <option>RPG</option>
-            <option>Sports</option>
-            <option>Racing</option>
-            <option>Shooter</option>
-            <option>Fighting</option>
-            <option>Strategy</option>
-            <option>Simulation</option>
-            <option>Puzzle</option>
-        </select>
-        <label for="subcategory-select">Genre</label>
-    </div>
+    <div class="price-slider-card">
+        <div class="price-card-title">
+            <span class="lightning-icon" aria-hidden="true"><i class="fa-solid fa-bolt"></i></span>
+            <span>Price Range</span>
+            <span class="price-range-readout">$<span id="min-price-display">0</span> – $<span id="max-price-display">300</span></span>
+        </div>
 
+        <div class="slider-row">
+            <label for="min-price" class="slider-mini-label">Min</label>
+            <input type="range" class="form-range pokeball-range" id="min-price" min="0" max="300" value="0"
+                   oninput="document.getElementById('min-price-display').innerText = this.value"
+                   onchange="setMinPrice(this)">
+        </div>
+
+        <div class="slider-row">
+            <label for="max-price" class="slider-mini-label">Max</label>
+            <input type="range" class="form-range pokeball-range" id="max-price" min="0" max="300" value="300"
+                   oninput="document.getElementById('max-price-display').innerText = this.value"
+                   onchange="setMaxPrice(this)">
+        </div>
+    </div>
 </div>
-<div id="content" class="content"></div>
+
+<div class="storefront-area">
+    <div class="department-bar" role="tablist" aria-label="Store Product Classes">
+        <div class="department-tabs">
+            <button type="button" class="dept-tab dept-tab-all active" data-basic-class="" data-category="0" role="tab" aria-selected="true" onclick="selectBasicClass('', 0)">
+                <i class="fa-solid fa-store"></i> All Items
+            </button>
+            <button type="button" class="dept-tab dept-tab-video-games" data-basic-class="video-games" data-category="0" role="tab" aria-selected="false" onclick="selectBasicClass('video-games', 0)">
+                <i class="fa-solid fa-gamepad"></i> Video Games
+            </button>
+            <button type="button" class="dept-tab dept-tab-controllers" data-basic-class="controllers" data-category="3" role="tab" aria-selected="false" onclick="selectBasicClass('controllers', 3)">
+                <i class="fa-solid fa-microchip"></i> Controllers
+            </button>
+            <button type="button" class="dept-tab dept-tab-pc-gear" data-basic-class="pc-gear" data-category="3" role="tab" aria-selected="false" onclick="selectBasicClass('pc-gear', 3)">
+                <i class="fa-solid fa-headphones"></i> Audio &amp; PC Gear
+            </button>
+            <button type="button" class="dept-tab dept-tab-collectibles" data-basic-class="collectibles" data-category="3" role="tab" aria-selected="false" onclick="selectBasicClass('collectibles', 3)">
+                <i class="fa-solid fa-star"></i> Collectibles
+            </button>
+        </div>
+        <div id="catalog-count" class="catalog-count">0 Items Found</div>
+    </div>
+    <div id="content" class="content"></div>
+</div>

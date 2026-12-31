@@ -89,24 +89,55 @@ class UserService {
     register (username, password, confirm)
     {
         const url = `${config.baseUrl}/register`;
-        const register = {
+        const registerPayload = {
             username: username,
             password: password,
             confirmPassword: confirm,
             role: 'USER'
         };
 
-        axios.post(url, register)
-             .then(response => {
-                 console.log(response.data)
+        return axios.post(url, registerPayload)
+             .then(() => {
+                 if (typeof hideModalForm === "function")
+                 {
+                     hideModalForm();
+                 }
+
+                 this.login(username, password);
+
+                 templateBuilder.append("message", {
+                     message: `Account created! Welcome to PokéMart, ${username}!`
+                 }, "errors");
              })
             .catch(error => {
+                const status = error.response ? error.response.status : null;
+                const respData = error.response ? error.response.data : null;
+                const serverMsg = (respData && typeof respData === "object" && respData.message)
+                    ? respData.message
+                    : (typeof respData === "string" ? respData.trim() : "");
 
-                const data = {
-                    error: "User registration failed."
-                };
+                let friendlyError = "User registration failed. Please try again.";
+                if (status === 409 || /exist|taken|duplicate/i.test(serverMsg))
+                {
+                    friendlyError = "That username is already taken — try another one.";
+                }
+                else if (serverMsg)
+                {
+                    friendlyError = serverMsg;
+                }
+                else if (status === 400)
+                {
+                    friendlyError = "That username is already taken or invalid — try another one.";
+                }
 
-                templateBuilder.append("error", data, "errors")
+                if (typeof showRegisterInlineError === "function")
+                {
+                    showRegisterInlineError(friendlyError);
+                }
+                else
+                {
+                    templateBuilder.append("error", { error: friendlyError }, "errors");
+                }
             });
     }
 
@@ -144,6 +175,7 @@ class UserService {
 
         if (cartService)
         {
+            cartService.lastOrderConfirmation = null;
             cartService.cart = {
                 items: [],
                 total: 0
