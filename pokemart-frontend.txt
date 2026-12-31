@@ -1,0 +1,1303 @@
+==> ./index.html <==
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+
+    <!--  CSS  -->
+    <link rel="stylesheet" href="css/lib/bootstrap.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="css/main.css">
+
+    <!--  JS  -->
+    <script src="js/lib/axios.min.js"></script>
+    <script src="js/lib/mustache.js"></script>
+    <script src="js/lib/bootstrap.min.js"></script>
+    <script src="js/lib/jquery.min.js"></script>
+
+    <script src="js/config.js"></script>
+    <script src="js/template-builder.js"></script>
+    <script src="js/services/products-service.js"></script>
+    <script src="js/services/categories-service.js"></script>
+    <script src="js/services/user-service.js"></script>
+    <script src="js/services/profile-service.js"></script>
+    <script src="js/services/shoppingcart-service.js"></script>
+
+    <script src="js/filter.js"></script>
+
+
+    <script src="js/application.js"></script>
+</head>
+<body>
+
+    <header id="header-user"></header>
+
+    <section id="errors">
+    </section>
+
+    <section id="login"></section>
+
+    <main id="main">
+    </main>
+
+    <footer></footer>
+
+
+</body>
+</html>
+
+==> ./css/main.css <==
+header
+{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    height: 10vh;
+
+    padding: 5px 15px;
+    border-bottom: solid 1px #00ff41;
+    box-shadow: 5px 2px #00ff41;
+    background: linear-gradient(135deg, #0a0a0a, #1a1a1a);
+}
+
+header img
+{
+    height: 100%;
+}
+
+header div{
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+}
+
+header #links
+{
+    gap: 20px;
+    justify-content: flex-start;
+    align-items: flex-end;
+    padding-right: 20px;
+}
+
+header a {
+    color: #ffffff;
+    text-decoration: none;
+}
+
+header a:hover {
+    color: #00ff41;
+}
+
+header {
+    color: #ffffff;
+}
+
+header .cart
+{
+    font-size: x-large;
+    padding-left: 10px;
+    padding-right: 10px;
+    cursor: pointer;
+}
+
+header .cart #cart-items
+{
+    font-size: .7em;
+    height: 50%;
+    align-items: start;
+    padding-left: 5px;
+}
+
+main
+{
+    display: grid;
+    grid-template-columns: 350px auto;
+    margin-top: 15px;
+    height: 87vh;
+}
+
+main > .filter-box
+{
+    width: 350px;
+    padding: 15px;
+}
+
+main #min-price .slider-selection {
+    background: #BABABA;
+}
+
+main > .content
+{
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    width: 100%;
+    height: 87vh;
+    overflow: scroll;
+}
+
+main > .content-form
+{
+    display: flex;
+    flex-direction: column;
+    padding-right: 20px;
+}
+
+main > .content-form .cart-header,
+main > .content-form .cart-item
+{
+    border-bottom: solid 1px #ccc;
+}
+
+.content-form .photo
+{
+    display: flex;
+    gap: 10px;
+}
+
+.content-form .photo img
+{
+    width: 100px;
+    cursor: pointer;
+    border: solid 1px #ccc;
+}
+
+.content-form .cart-header
+{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.content-form .cart-total
+{
+    margin: 10px 0;
+    color: maroon;
+}
+
+.product
+{
+    display: flex;
+    flex-direction: column;
+
+    justify-content: space-between;
+    /*width: 30%;*/
+    border: solid 1px #ccc;
+    padding: 5px;
+    border-radius: 5px;
+    margin: 5px;
+}
+.product  .photo
+{
+    display: flex;
+    justify-content: space-between;
+    padding: 0 10px 10px 10px;
+}
+.product  .photo > img
+{
+    width: 33%;
+    cursor: pointer;
+    border: solid 1px #ccc;
+}
+
+.product .price
+{
+    font-weight: 900;
+    color: #00ff41;
+}
+
+.modal-body img
+{
+    width:100%;
+}
+
+.product > .add-button
+{
+    display: flex;
+}
+
+.visible
+{
+    display: block;
+}
+
+.hidden
+{
+    display: none !important;
+}
+
+.modal
+{
+    display: flex;
+    justify-content: center;
+    position: absolute;
+    top: 0;
+    background-color: #777777aa;
+    width: 100vw;
+    height: 100vh;
+    z-index: 1000;
+    padding: 30px;
+}
+
+.modal-dialog
+{
+    width: 50vw;
+}
+
+#errors
+{
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    width: 100vw;
+    padding-top: 5px;
+    opacity: 90%;
+}
+#errors > div{
+    width: 33vw;
+}
+
+.alert
+{
+    margin-bottom: 2px !important;
+}
+
+
+==> ./js/template-builder.js <==
+let templateBuilder = {};
+
+class TemplateBuilder
+{
+    build(templateName, value, target, callback)
+    {
+        axios.get(`templates/${templateName}.html`)
+            .then(response => {
+                try
+                {
+                    const template = response.data;
+                    const html = Mustache.render(template, value);
+                    document.getElementById(target).innerHTML = html;
+
+                    if(callback) callback();
+                }
+                catch(e)
+                {
+                    console.log(e);
+                }
+            })
+    }
+
+    clear(target)
+    {
+        document.getElementById(target).innerHTML = "";
+    }
+
+    append(templateName, value, target)
+    {
+        axios.get(`templates/${templateName}.html`)
+             .then(response => {
+                 try
+                 {
+                     const template = response.data;
+                     const html = Mustache.render(template, value);
+
+                     const element = this.createElementFromHTML(html);
+                     const parent = document.getElementById(target);
+                     parent.appendChild(element);
+
+                     if(target == "errors")
+                     {
+                         setTimeout(() => {
+                             parent.removeChild(element);
+                         }, 3000);
+                     }
+                 }
+                 catch(e)
+                 {
+                     console.log(e);
+                 }
+             })
+    }
+
+    createElementFromHTML(htmlString)
+    {
+        const div = document.createElement('div');
+        div.innerHTML = htmlString.trim();
+
+        // Change this to div.childNodes to support multiple top-level nodes.
+        return div.firstChild;
+    }
+
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    templateBuilder = new TemplateBuilder();
+});
+
+==> ./js/config.js <==
+const config = {
+    baseUrl: 'http://localhost:8080'
+}
+
+==> ./js/application.js <==
+
+function showLoginForm()
+{
+    templateBuilder.build('login-form', {}, 'login');
+}
+
+function hideModalForm()
+{
+    templateBuilder.clear('login');
+}
+
+function login()
+{
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+
+    userService.login(username, password);
+    hideModalForm()
+}
+
+function showImageDetailForm(product, imageUrl)
+{
+    const imageDetail = {
+        name: product,
+        imageUrl: imageUrl
+    };
+
+    templateBuilder.build('image-detail',imageDetail,'login')
+}
+
+function loadHome()
+{
+    templateBuilder.build('home',{},'main')
+
+    productService.search();
+    categoryService.getAllCategories(loadCategories);
+}
+
+function editProfile()
+{
+    profileService.loadProfile();
+}
+
+function saveProfile()
+{
+    const firstName = document.getElementById("firstName").value;
+    const lastName = document.getElementById("lastName").value;
+    const phone = document.getElementById("phone").value;
+    const email = document.getElementById("email").value;
+    const address = document.getElementById("address").value;
+    const city = document.getElementById("city").value;
+    const state = document.getElementById("state").value;
+    const zip = document.getElementById("zip").value;
+
+    const profile = {
+        firstName,
+        lastName,
+        phone,
+        email,
+        address,
+        city,
+        state,
+        zip
+    };
+
+    profileService.updateProfile(profile);
+}
+
+function showCart()
+{
+    cartService.loadCartPage();
+}
+
+function clearCart()
+{
+    cartService.clearCart();
+    cartService.loadCartPage();
+}
+
+function setCategory(control)
+{
+    productService.addCategoryFilter(control.value);
+    productService.search();
+
+}
+
+function setSubcategory(control)
+{
+    productService.addSubcategoryFilter(control.value);
+    productService.search();
+
+}
+
+function setMinPrice(control)
+{
+    // const slider = document.getElementById("min-price");
+    const label = document.getElementById("min-price-display")
+    label.innerText = control.value;
+
+    const value = control.value != 0 ? control.value : "";
+    productService.addMinPriceFilter(value)
+    productService.search();
+
+}
+
+function setMaxPrice(control)
+{
+    // const slider = document.getElementById("min-price");
+    const label = document.getElementById("max-price-display")
+    label.innerText = control.value;
+
+    const value = control.value != 200 ? control.value : "";
+    productService.addMaxPriceFilter(value)
+    productService.search();
+
+}
+
+function closeError(control)
+{
+    setTimeout(() => {
+        control.click();
+    },3000);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+
+    loadHome();
+});
+
+==> ./js/filter.js <==
+
+
+
+function loadCategories(categories)
+{
+    const select = document.getElementById('category-select');
+
+    categories.forEach(c => {
+        const option = document.createElement('option');
+        option.setAttribute('value', c.categoryId);
+        option.innerText = c.name;
+        select.appendChild(option);
+    })
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+})
+
+==> ./js/services/products-service.js <==
+let productService;
+
+class ProductService {
+
+    photos = [];
+
+
+    filter = {
+        cat: undefined,
+        minPrice: undefined,
+        maxPrice: undefined,
+        subCategory: undefined,
+        queryString: () => {
+            let qs = "";
+            if(this.filter.cat){ qs = `cat=${this.filter.cat}`; }
+            if(this.filter.minPrice)
+            {
+                const minP = `minPrice=${this.filter.minPrice}`;
+                if(qs.length>0) {   qs += `&${minP}`; }
+                else { qs = minP; }
+            }
+            if(this.filter.maxPrice)
+            {
+                const maxP = `maxPrice=${this.filter.maxPrice}`;
+                if(qs.length>0) {   qs += `&${maxP}`; }
+                else { qs = maxP; }
+            }
+            if(this.filter.subCategory)
+            {
+                const sub = `subCategory=${this.filter.subCategory}`;
+                if(qs.length>0) {   qs += `&${sub}`; }
+                else { qs = sub; }
+            }
+
+            return qs.length > 0 ? `?${qs}` : "";
+        }
+    }
+
+    constructor() {
+
+        //load list of photos into memory
+        axios.get("./images/products/photos.json")
+            .then(response => {
+                this.photos = response.data;
+            });
+    }
+
+    hasPhoto(photo){
+        return this.photos.filter(p => p == photo).length > 0;
+    }
+
+    addCategoryFilter(cat)
+    {
+        if(cat == 0) this.clearCategoryFilter();
+        else this.filter.cat = cat;
+    }
+    addMinPriceFilter(price)
+    {
+        if(price == 0 || price == "") this.clearMinPriceFilter();
+        else this.filter.minPrice = price;
+    }
+    addMaxPriceFilter(price)
+    {
+        if(price == 0 || price == "") this.clearMaxPriceFilter();
+        else this.filter.maxPrice = price;
+    }
+    addSubcategoryFilter(subCategory)
+    {
+        if(subCategory == "") this.clearSubcategoryFilter();
+        else this.filter.subCategory = subCategory;
+    }
+
+    clearCategoryFilter()
+    {
+        this.filter.cat = undefined;
+    }
+    clearMinPriceFilter()
+    {
+        this.filter.minPrice = undefined;
+    }
+    clearMaxPriceFilter()
+    {
+        this.filter.maxPrice = undefined;
+    }
+    clearSubcategoryFilter()
+    {
+        this.filter.subCategory = undefined;
+    }
+
+    search()
+    {
+        const url = `${config.baseUrl}/products${this.filter.queryString()}`;
+
+        axios.get(url)
+             .then(response => {
+                 let data = {};
+                 data.products = response.data;
+
+                 data.products.forEach(product => {
+                     if(!this.hasPhoto(product.imageUrl))
+                     {
+                         product.imageUrl = "no-image.jpg";
+                     }
+                 })
+
+                 templateBuilder.build('product', data, 'content', this.enableButtons);
+
+             })
+            .catch(error => {
+
+                const data = {
+                    error: "Searching products failed."
+                };
+
+                templateBuilder.append("error", data, "errors")
+            });
+    }
+
+    enableButtons()
+    {
+        const buttons = [...document.querySelectorAll(".add-button")];
+
+        if(userService.isLoggedIn())
+        {
+            buttons.forEach(button => {
+                button.classList.remove("invisible")
+            });
+        }
+        else
+        {
+            buttons.forEach(button => {
+                button.classList.add("invisible")
+            });
+        }
+    }
+
+}
+
+
+
+
+
+document.addEventListener('DOMContentLoaded', () => {
+    productService = new ProductService();
+
+});
+
+==> ./js/services/profile-service.js <==
+let profileService;
+
+class ProfileService
+{
+    loadProfile()
+    {
+        const url = `${config.baseUrl}/profile`;
+
+        axios.get(url)
+             .then(response => {
+                 templateBuilder.build("profile", response.data, "main")
+             })
+             .catch(error => {
+                 const data = {
+                     error: "Load profile failed."
+                 };
+
+                 templateBuilder.append("error", data, "errors")
+             })
+    }
+
+    updateProfile(profile)
+    {
+
+        const url = `${config.baseUrl}/profile`;
+
+        axios.put(url, profile)
+             .then(() => {
+                 const data = {
+                     message: "The profile has been updated."
+                 };
+
+                 templateBuilder.append("message", data, "errors")
+             })
+             .catch(error => {
+                 const data = {
+                     error: "Save profile failed."
+                 };
+
+                 templateBuilder.append("error", data, "errors")
+             })
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+   profileService = new ProfileService();
+});
+
+==> ./js/services/shoppingcart-service.js <==
+let cartService;
+
+class ShoppingCartService {
+
+    cart = {
+        items:[],
+        total:0
+    };
+
+    addToCart(productId)
+    {
+        const url = `${config.baseUrl}/cart/products/${productId}`;
+        // const headers = userService.getHeaders();
+
+        axios.post(url, {})// ,{headers})
+            .then(response => {
+                this.setCart(response.data)
+
+                this.updateCartDisplay()
+
+            })
+            .catch(error => {
+
+                const data = {
+                    error: "Add to cart failed."
+                };
+
+                templateBuilder.append("error", data, "errors")
+            })
+    }
+
+    setCart(data)
+    {
+        this.cart = {
+            items: [],
+            total: 0
+        }
+
+        this.cart.total = data.total;
+
+        for (const [key, value] of Object.entries(data.items)) {
+            this.cart.items.push(value);
+        }
+    }
+
+    loadCart()
+    {
+
+        const url = `${config.baseUrl}/cart`;
+
+        axios.get(url)
+            .then(response => {
+                this.setCart(response.data)
+
+                this.updateCartDisplay()
+
+            })
+            .catch(error => {
+
+                const data = {
+                    error: "Load cart failed."
+                };
+
+                templateBuilder.append("error", data, "errors")
+            })
+
+    }
+
+    loadCartPage()
+    {
+        // templateBuilder.build("cart", this.cart, "main");
+
+        const main = document.getElementById("main")
+        main.innerHTML = "";
+
+        let div = document.createElement("div");
+        div.classList="filter-box";
+        main.appendChild(div);
+
+        const contentDiv = document.createElement("div")
+        contentDiv.id = "content";
+        contentDiv.classList.add("content-form");
+
+        const cartHeader = document.createElement("div")
+        cartHeader.classList.add("cart-header")
+
+        const h1 = document.createElement("h1")
+        h1.innerText = "Cart";
+        cartHeader.appendChild(h1);
+
+        const button = document.createElement("button");
+        button.classList.add("btn")
+        button.classList.add("btn-danger")
+        button.innerText = "Clear";
+        button.addEventListener("click", () => this.clearCart());
+        cartHeader.appendChild(button)
+
+        contentDiv.appendChild(cartHeader)
+        main.appendChild(contentDiv);
+
+        // let parent = document.getElementById("cart-item-list");
+        this.cart.items.forEach(item => {
+            this.buildItem(item, contentDiv)
+        });
+    }
+
+    buildItem(item, parent)
+    {
+        let outerDiv = document.createElement("div");
+        outerDiv.classList.add("cart-item");
+
+        let div = document.createElement("div");
+        outerDiv.appendChild(div);
+        let h4 = document.createElement("h4")
+        h4.innerText = item.product.name;
+        div.appendChild(h4);
+
+        let photoDiv = document.createElement("div");
+        photoDiv.classList.add("photo")
+        let img = document.createElement("img");
+        img.src = `./images/products/${item.product.imageUrl}`
+        img.addEventListener("click", () => {
+            showImageDetailForm(item.product.name, img.src)
+        })
+        photoDiv.appendChild(img)
+        let priceH4 = document.createElement("h4");
+        priceH4.classList.add("price");
+        priceH4.innerText = `$${item.product.price}`;
+        photoDiv.appendChild(priceH4);
+        outerDiv.appendChild(photoDiv);
+
+        let descriptionDiv = document.createElement("div");
+        descriptionDiv.innerText = item.product.description;
+        outerDiv.appendChild(descriptionDiv);
+
+        let quantityDiv = document.createElement("div")
+        quantityDiv.innerText = `Quantity: ${item.quantity}`;
+        outerDiv.appendChild(quantityDiv)
+
+
+        parent.appendChild(outerDiv);
+    }
+
+    clearCart()
+    {
+
+        const url = `${config.baseUrl}/cart`;
+
+        axios.delete(url)
+             .then(response => {
+                 this.cart = {
+                     items: [],
+                     total: 0
+                 }
+
+                 this.cart.total = response.data.total;
+
+                 for (const [key, value] of Object.entries(response.data.items)) {
+                     this.cart.items.push(value);
+                 }
+
+                 this.updateCartDisplay()
+                 this.loadCartPage()
+
+             })
+             .catch(error => {
+
+                 const data = {
+                     error: "Empty cart failed."
+                 };
+
+                 templateBuilder.append("error", data, "errors")
+             })
+    }
+
+    updateCartDisplay()
+    {
+        try {
+            const itemCount = this.cart.items.length;
+            const cartControl = document.getElementById("cart-items")
+
+            cartControl.innerText = itemCount;
+        }
+        catch (e) {
+
+        }
+    }
+}
+
+
+
+
+
+document.addEventListener('DOMContentLoaded', () => {
+    cartService = new ShoppingCartService();
+
+    if(userService.isLoggedIn())
+    {
+        cartService.loadCart();
+    }
+
+});
+
+==> ./js/services/categories-service.js <==
+let categoryService;
+
+class CategoryService {
+
+
+    getAllCategories(callback)
+    {
+        const url = `${config.baseUrl}/categories`;
+
+        return axios.get(url)
+            .then(response => {
+                callback(response.data);
+            })
+            .catch(error => {
+
+                const data = {
+                    error: "Loading categories failed."
+                };
+
+                templateBuilder.append("error", data, "errors")
+            });
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    categoryService = new CategoryService();
+});
+
+==> ./js/services/user-service.js <==
+
+let userService;
+
+class UserService {
+    currentUser = {};
+
+    constructor()
+    {
+        this.loadUser();
+    }
+
+    getHeader()
+    {
+        if(this.currentUser.token) {
+            return {
+                    'Authorization': `Bearer ${this.currentUser.token}`
+            };
+        }
+
+        return {};
+    }
+
+    saveUser(user)
+    {
+        this.currentUser = {
+            token: user.token,
+            userId: user.user.id,
+            username: user.user.username,
+            role: user.user.authorities[0].name
+        }
+        localStorage.setItem('user', JSON.stringify(this.currentUser));
+    }
+
+    loadUser()
+    {
+        const user = localStorage.getItem('user');
+        if(user)
+        {
+            this.currentUser = JSON.parse(user);
+            axios.defaults.headers.common = {'Authorization': `Bearer ${this.currentUser.token}`}
+        }
+    }
+
+    getHeaders()
+    {
+        const headers = {
+            'Content-Type': 'application/json'
+        }
+
+        if(this.currentUser.token)
+        {
+            headers.Authorization = `Bearer ${this.currentUser.token}`;
+        }
+
+        return headers;
+    }
+
+    getUserName()
+    {
+        return this.isLoggedIn() ? this.currentUser.username : '';
+    }
+
+    isLoggedIn()
+    {
+        return this.currentUser.token !== undefined;
+    }
+
+    getCurrentUser()
+    {
+        return this.currentUser;
+    }
+
+    setHeaderLogin()
+    {
+        const user = {
+                username: this.getUserName(),
+                loggedin: this.isLoggedIn(),
+                loggedout: !this.isLoggedIn()
+            };
+
+        templateBuilder.build('header', user, 'header-user');
+    }
+
+    register (username, password, confirm)
+    {
+        const url = `${config.baseUrl}/register`;
+        const register = {
+            username: username,
+            password: password,
+            confirmPassword: confirm,
+            role: 'USER'
+        };
+
+        axios.post(url, register)
+             .then(response => {
+                 console.log(response.data)
+             })
+            .catch(error => {
+
+                const data = {
+                    error: "User registration failed."
+                };
+
+                templateBuilder.append("error", data, "errors")
+            });
+    }
+
+    login (username, password)
+    {
+        const url = `${config.baseUrl}/login`;
+        const login = {
+            username: username,
+            password: password
+        };
+
+        axios.post(url, login)
+            .then(response => {
+                this.saveUser(response.data)
+                this.setHeaderLogin();
+
+                axios.defaults.headers.common = {'Authorization': `Bearer ${this.currentUser.token}`}
+                productService.enableButtons();
+                cartService.loadCart();
+            })
+            .catch(error => {
+                const data = {
+                    error: "Login failed."
+                };
+
+                templateBuilder.append("error", data, "errors")
+            })
+    }
+
+    logout()
+    {
+        localStorage.removeItem('user');
+        axios.defaults.headers.common = {'Authorization': `bearer ${this.currentUser.token}`}
+        this.currentUser = {};
+
+        this.setHeaderLogin();
+
+        productService.enableButtons();
+    }
+
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    userService = new UserService();
+    userService.setHeaderLogin();
+});
+
+==> ./templates/message.html <==
+<div class="alert alert-dismissible alert-success">
+  <button type="button" class="btn-close error" onload="closeError(this)" data-bs-dismiss="alert"></button>
+  {{message}}
+</div>
+
+
+==> ./templates/profile.html <==
+
+<div class="filter-box">
+  &nbsp;
+
+</div>
+<div id="content" class="content-form">
+  <h1>Profile</h1>
+  <div class="form-floating mb-3">
+    <input type="text" class="form-control" id="firstName" value='{{firstName}}'>
+    <label for="firstName">First Name</label>
+  </div>
+  <div class="form-floating mb-3">
+    <input type="text" class="form-control" id="lastName" value='{{lastName}}'>
+    <label for="lastName">Last Name</label>
+  </div>
+  <div class="form-floating mb-3">
+    <input type="text" class="form-control" id="phone" value='{{phone}}'>
+    <label for="phone">Phone</label>
+  </div>
+  <div class="form-floating mb-3">
+    <input type="text" class="form-control" id="email" value='{{email}}'>
+    <label for="email">Email</label>
+  </div>
+  <div class="form-floating mb-3">
+    <input type="text" class="form-control" id="address" value='{{address}}'>
+    <label for="address">Address</label>
+  </div>
+  <div class="form-floating mb-3">
+    <input type="text" class="form-control" id="city" value='{{city}}'>
+    <label for="city">City</label>
+  </div>
+  <div class="form-floating mb-3">
+    <input type="text" class="form-control" id="state" value='{{state}}'>
+    <label for="state">State</label>
+  </div>
+  <div class="form-floating mb-3">
+    <input type="text" class="form-control" id="zip" value='{{zip}}'>
+    <label for="zip">Zip</label>
+  </div>
+
+  <button class="btn btn-outline-danger" onclick="saveProfile()">Update</button>
+</div>
+
+==> ./templates/home.html <==
+<div class="filter-box">
+    <h3>Filter</h3>
+
+    <div class="form-floating mb-3">
+        <select name="" id="category-select" class="form-select"
+            onchange="setCategory(this)"
+        >
+            <option value="0">Show All</option>
+        </select>
+        <label for="category-select">Category</label>
+    </div>
+    <div>
+        <label for="min-price" class="form-label">Minimum Price: $ <span id="min-price-display">0</span></label>
+        <input type="range" class="form-range" id="min-price" min="0" max="200" value="0" onchange="setMinPrice(this)">
+    </div>
+    <div>
+        <label for="max-price" class="form-label">Minimum Price: $ <span id="max-price-display">200</span></label>
+        <input type="range" class="form-range" id="max-price" min="0" max="200" value="200" onchange="setMaxPrice(this)">
+    </div>
+
+    <div class="form-floating mb-3">
+        <select name="" id="subcategory-select" class="form-select"
+                onchange="setSubcategory(this)"
+        >
+            <option value="">Show All</option>
+            <option>Action</option>
+            <option>Adventure</option>
+            <option>RPG</option>
+            <option>Sports</option>
+            <option>Racing</option>
+            <option>Shooter</option>
+            <option>Fighting</option>
+            <option>Strategy</option>
+            <option>Simulation</option>
+            <option>Puzzle</option>
+        </select>
+        <label for="subcategory-select">Genre</label>
+    </div>
+
+</div>
+<div id="content" class="content"></div>
+
+==> ./templates/product.html <==
+{{#products}}
+<div class="product">
+    <div>
+        <h4>{{name}}</h4>
+        <div class="photo">
+            <img src="./images/products/{{imageUrl}}" alt=""
+                onclick="showImageDetailForm(`{{name}}`,'./images/products/{{imageUrl}}')">
+            <h4 class="price">${{price}}</h4>
+        </div>
+        <div>
+            <p>{{description}}</p>
+        </div>
+
+    </div>
+    <div class="add-button">
+        <button class="btn btn-success" onclick="cartService.addToCart({{productId}})">Add to Cart</button>
+    </div>
+</div>
+{{/products}}
+==> ./templates/user.html <==
+<div class="card border-primary mb-3" style="max-width: 20rem;">
+    <div class="card-header">User</div>
+    <div class="card-body">
+        <h4 class="card-title">{{username}}</h4>
+        {{#authorities}}
+        <p class="card-text">{{name}}</p>
+        {{/authorities}}
+    </div>
+</div>
+
+==> ./templates/image-detail.html <==
+<div id="image-detail-form" class="modal" onclick="hideModalForm()">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="image-header">{{name}}</h5>
+        <button type="button" class="btn-close" onclick="hideModalForm()" data-bs-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div>
+        <img id="product-image" src="{{imageUrl}}" alt="">
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+==> ./templates/login-form.html <==
+<div id="login-form" class="modal">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" >Login</h5>
+        <button type="button" class="btn-close" onclick="hideModalForm()" data-bs-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-floating mb-3">
+          <input type="text" class="form-control" id="username" placeholder="username">
+          <label for="username">Username</label>
+        </div>
+        <div class="form-floating mb-3">
+          <input type="password" class="form-control" id="password" placeholder="password">
+          <label for="password">Password</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="hideModalForm()">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="login()">Login</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+==> ./templates/cart.html <==
+
+<div class="filter-box">
+  &nbsp;
+
+</div>
+<div id="content" class="content-form">
+  <div class="cart-header">
+    <h1>Cart</h1>
+    <button class="btn btn-danger" onclick="clearCart()">Clear</button>
+  </div>
+<div id="cart-item-list">
+</div>
+
+</div>
+
+
+
+==> ./templates/header.html <==
+
+{{#loggedin}}
+<div id="links">
+    <img src="./images/logo.svg" alt="videogamestore logo">
+    <a href="#" onclick="loadHome()">Home</a>
+    <a href="#" onclick="editProfile()">Profile</a>
+    <a href="#" onclick="showCart()">View Cart</a>
+</div>
+
+<div>
+    Welcome&nbsp;<span style="font-weight: bold">{{username}}</span>&nbsp;|&nbsp;<a href="#" onclick="userService.logout();return false;">logout</a>
+    <div class="cart" onclick="showCart()">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <div id="cart-items">0</div>
+    </div>
+</div>
+{{/loggedin}}
+{{#loggedout}}
+<div id="links">
+    <img src="./images/logo.svg" alt="videogamestore logo">
+    <a href="#" onclick="loadHome()">Home</a>
+</div>
+
+<div>
+    <a href="#"  onclick="showLoginForm();return false;">login</a>
+</div>
+{{/loggedout}}
+
+==> ./templates/error.html <==
+<div class="alert alert-dismissible alert-warning">
+  <button type="button" class="btn-close error" onload="closeError(this)" data-bs-dismiss="alert"></button>
+  {{error}}
+</div>
+
+
+==> ./templates/filter.html <==
