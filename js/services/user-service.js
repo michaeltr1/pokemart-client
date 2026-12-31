@@ -37,7 +37,7 @@ class UserService {
         if(user)
         {
             this.currentUser = JSON.parse(user);
-            axios.defaults.headers.common = {'Authorization': `Bearer ${this.currentUser.token}`}
+            axios.defaults.headers.common['Authorization'] = `Bearer ${this.currentUser.token}`;
         }
     }
 
@@ -78,7 +78,12 @@ class UserService {
                 loggedout: !this.isLoggedIn()
             };
 
-        templateBuilder.build('header', user, 'header-user');
+        templateBuilder.build('header', user, 'header-user', () => {
+            if (cartService)
+            {
+                cartService.updateCartDisplay();
+            }
+        });
     }
 
     register (username, password, confirm)
@@ -115,10 +120,10 @@ class UserService {
 
         axios.post(url, login)
             .then(response => {
-                this.saveUser(response.data)
+                this.saveUser(response.data);
+                axios.defaults.headers.common['Authorization'] = `Bearer ${this.currentUser.token}`;
                 this.setHeaderLogin();
 
-                axios.defaults.headers.common = {'Authorization': `Bearer ${this.currentUser.token}`}
                 productService.enableButtons();
                 cartService.loadCart();
             })
@@ -134,12 +139,22 @@ class UserService {
     logout()
     {
         localStorage.removeItem('user');
-        axios.defaults.headers.common = {'Authorization': `bearer ${this.currentUser.token}`}
+        delete axios.defaults.headers.common['Authorization'];
         this.currentUser = {};
+
+        if (cartService)
+        {
+            cartService.cart = {
+                items: [],
+                total: 0
+            };
+            cartService.updateCartDisplay();
+        }
 
         this.setHeaderLogin();
 
         productService.enableButtons();
+        loadHome();
     }
 
 }
