@@ -91,6 +91,10 @@ class UserService {
             {
                 avatarService.applyAvatarToDOM();
             }
+            if (typeof battleService !== "undefined" && battleService)
+            {
+                battleService.applyVictoryBadgeToHeader();
+            }
         });
     }
 

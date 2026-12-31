@@ -22,7 +22,11 @@ class TrainerThrowController {
 
     retractTimer = null;
     bubbleTimer = null;
+    retroTypeTimer = null;
     retroBoxTimer = null;
+    retroFadeTimer = null;
+    retroCharDelayMs = 36;
+    retroDefaultHoldMs = 5500;
     activeThrows = 0;
 
     fallbackTrainerSvg = `
@@ -143,8 +147,16 @@ class TrainerThrowController {
             this.beltButtons[item.key] = btn;
         });
 
+        const battleBtn = document.createElement("button");
+        battleBtn.type = "button";
+        battleBtn.id = "battle-remsey-btn";
+        battleBtn.className = "battle-remsey-btn";
+        battleBtn.textContent = "⚔️ Battle Remsey!";
+        battleBtn.addEventListener("click", () => this.handleBattleRemseyClick());
+
         panel.appendChild(smartBtn);
         panel.appendChild(beltRow);
+        panel.appendChild(battleBtn);
         document.body.appendChild(panel);
 
         this.trainerEl = container;
@@ -152,6 +164,7 @@ class TrainerThrowController {
         this.retroBoxEl = retroBox;
         this.retroTextEl = document.getElementById("trainer-retro-text");
         this.catchBtnEl = smartBtn;
+        this.battleBtnEl = battleBtn;
 
         this.syncSquadControls();
     }
@@ -219,6 +232,36 @@ class TrainerThrowController {
                 dot.title = `Catch ${member.name}!`;
             }
         });
+
+        if (this.battleBtnEl && typeof pokemonSquad.getCaughtSpecies === "function")
+        {
+            const caughtCount = pokemonSquad.getCaughtSpecies().length;
+            this.battleBtnEl.classList.toggle("has-caught-squad", caughtCount > 0);
+        }
+    }
+
+    handleBattleRemseyClick()
+    {
+        const caught = (typeof pokemonSquad !== "undefined" && pokemonSquad && typeof pokemonSquad.getCaughtSpecies === "function")
+            ? pokemonSquad.getCaughtSpecies()
+            : [];
+
+        if (caught.length === 0)
+        {
+            if (typeof soundService !== "undefined" && soundService)
+            {
+                soundService.playError();
+            }
+            this.leanOutTrainer(false);
+            this.showRetroDialogue("Catch Pikachu, Sandile, or Lickilicky first before challenging Store Boss Remsey! 🔴");
+            setTimeout(() => this.scheduleRetract(), 600);
+            return;
+        }
+
+        if (typeof battleService !== "undefined" && battleService)
+        {
+            battleService.startBattle(caught);
+        }
     }
 
     handleSmartCatchClick()
@@ -286,7 +329,7 @@ class TrainerThrowController {
         if (!member || member.state !== "caught") return;
 
         this.leanOutTrainer(false);
-        this.showRetroDialogue(`Go, ${member.name}! ${member.spec.emoji}`, 2400);
+        this.showRetroDialogue(`Go, ${member.name}! ${member.spec.emoji}`);
         member.releaseFromBall();
 
         setTimeout(() => {
@@ -301,7 +344,7 @@ class TrainerThrowController {
         if (caughtList.length === 0) return;
 
         this.leanOutTrainer(false);
-        this.showRetroDialogue("Go, Squad! Pikachu, Sandile & Lickilicky! ⚡", 2800);
+        this.showRetroDialogue("Go, Squad! Pikachu, Sandile & Lickilicky! ⚡");
 
         caughtList.forEach((member, idx) => {
             setTimeout(() => {
@@ -317,20 +360,81 @@ class TrainerThrowController {
         }, 620);
     }
 
-    showRetroDialogue(message, durationMs = 3800)
+    clearRetroDialogueTimers()
+    {
+        if (this.retroTypeTimer)
+        {
+            clearInterval(this.retroTypeTimer);
+            this.retroTypeTimer = null;
+        }
+        if (this.retroBoxTimer)
+        {
+            clearTimeout(this.retroBoxTimer);
+            this.retroBoxTimer = null;
+        }
+        if (this.retroFadeTimer)
+        {
+            clearTimeout(this.retroFadeTimer);
+            this.retroFadeTimer = null;
+        }
+    }
+
+    showRetroDialogue(message, durationMs = this.retroDefaultHoldMs)
     {
         if (!this.retroBoxEl || !this.retroTextEl) return;
 
+        this.clearRetroDialogueTimers();
         if (this.bubbleEl) this.bubbleEl.classList.add("hidden");
 
-        this.retroTextEl.textContent = message;
-        this.retroBoxEl.classList.remove("hidden");
+        const fullMsg = String(message || "");
+        const chars = Array.from(fullMsg);
+        const stayMs = typeof durationMs === "number" && durationMs >= 0 ? durationMs : this.retroDefaultHoldMs;
 
-        if (this.retroBoxTimer) clearTimeout(this.retroBoxTimer);
-        this.retroBoxTimer = setTimeout(() => {
-            if (this.retroBoxEl) this.retroBoxEl.classList.add("hidden");
-            this.retroBoxTimer = null;
-        }, durationMs);
+        this.retroBoxEl.classList.remove("hidden", "is-fading");
+        this.retroBoxEl.classList.add("is-typing");
+        this.retroTextEl.textContent = "";
+
+        const startStayCountdown = () => {
+            if (this.retroTypeTimer)
+            {
+                clearInterval(this.retroTypeTimer);
+                this.retroTypeTimer = null;
+            }
+            if (this.retroBoxEl) this.retroBoxEl.classList.remove("is-typing");
+
+            this.retroBoxTimer = setTimeout(() => {
+                this.retroBoxTimer = null;
+                if (!this.retroBoxEl) return;
+                this.retroBoxEl.classList.add("is-fading");
+                this.retroFadeTimer = setTimeout(() => {
+                    if (this.retroBoxEl)
+                    {
+                        this.retroBoxEl.classList.add("hidden");
+                        this.retroBoxEl.classList.remove("is-fading");
+                    }
+                    this.retroFadeTimer = null;
+                }, 400);
+            }, stayMs);
+        };
+
+        if (chars.length === 0)
+        {
+            startStayCountdown();
+            return;
+        }
+
+        let idx = 0;
+        this.retroTypeTimer = setInterval(() => {
+            idx++;
+            if (this.retroTextEl)
+            {
+                this.retroTextEl.textContent = chars.slice(0, idx).join("");
+            }
+            if (idx >= chars.length)
+            {
+                startStayCountdown();
+            }
+        }, this.retroCharDelayMs);
     }
 
     spawnCaptureStarBurst(originX, originY)
@@ -500,7 +604,7 @@ class TrainerThrowController {
 
                         const lines = this.speciesCatchLines[member.key] || this.speciesCatchLines.pikachu;
                         const catchLine = lines[Math.floor(Math.random() * lines.length)];
-                        this.showRetroDialogue(catchLine, 3800);
+                        this.showRetroDialogue(catchLine);
 
                         this.activeThrows = Math.max(0, this.activeThrows - 1);
                         this.scheduleRetract();

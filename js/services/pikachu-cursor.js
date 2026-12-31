@@ -620,6 +620,13 @@ class PokemonSquadManager {
         return this.getAllMembers().filter(m => m.state === "idle");
     }
 
+    getCaughtSpecies()
+    {
+        return this.getAllMembers()
+            .filter(m => m.state === "caught")
+            .map(m => m.key);
+    }
+
     areAllCaught()
     {
         const all = this.getAllMembers();
