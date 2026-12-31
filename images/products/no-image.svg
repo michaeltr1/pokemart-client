@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" width="600" height="360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="360" rx="18" fill="url(#bg)"/>
+  <circle cx="300" cy="150" r="56" fill="#ffffff" stroke="#0f4c5c" stroke-width="6"/>
+  <path d="M244 150 A56 56 0 0 1 356 150 Z" fill="#ef4444" stroke="#0f4c5c" stroke-width="6"/>
+  <line x1="244" y1="150" x2="356" y2="150" stroke="#0f4c5c" stroke-width="7"/>
+  <circle cx="300" cy="150" r="18" fill="#ffffff" stroke="#0f4c5c" stroke-width="6"/>
+  <circle cx="300" cy="150" r="7" fill="#facc15"/>
+  <text x="300" y="255" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#0f4c5c">PokéMart Item</text>
+  <text x="300" y="286" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="600" fill="#64748b">Cover Artwork Unavailable</text>
+</svg>

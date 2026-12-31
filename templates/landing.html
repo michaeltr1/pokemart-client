@@ -1,0 +1,198 @@
+<div class="landing-page">
+    <!-- 1. Split Hero Banner -->
+    <section class="landing-hero" aria-label="PokéMart Hero">
+        <div class="hero-copy">
+            <span class="hero-badge">&#9889; PokéMart Flagship Storefront</span>
+            <h1 class="hero-headline">Level Up Your Game Library &amp; Desk Setup</h1>
+            <p class="hero-subcopy">
+                Discover 62 hand-picked Console &amp; PC titles, pro controllers, studio audio, and desk collectibles—curated with instant PokéMart checkout and order tracking.
+            </p>
+            <div class="hero-cta-row">
+                <button type="button" class="btn cta-pill btn-poke-red hero-btn-primary" onclick="loadShop('all')">
+                    Shop All 62 Items &rarr;
+                </button>
+                <button type="button" class="btn hero-btn-secondary" onclick="loadShop('featured')">
+                    &#9733; Explore Best Sellers
+                </button>
+            </div>
+            <div class="hero-trust-row">
+                <span class="trust-chip"><i class="fa-solid fa-bolt"></i> Instant Digital &amp; Fast Shipping</span>
+                <span class="trust-chip"><i class="fa-solid fa-shield-halved"></i> 1-Year Gear Warranty</span>
+                <span class="trust-chip"><i class="fa-solid fa-rotate-left"></i> 30-Day Returns</span>
+            </div>
+        </div>
+
+        <div class="hero-visual">
+            <div id="hero-showcase" class="hero-showcase-grid" aria-label="Featured Store Highlights">
+                <div class="hero-showcase-placeholder">Loading featured drops...</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. Shop by Collection Bento Grid -->
+    <section class="landing-section" aria-label="Shop by Collection">
+        <div class="section-heading-row">
+            <div>
+                <span class="section-eyebrow">Browse by Department</span>
+                <h2 class="section-title">Shop by Collection</h2>
+            </div>
+            <button type="button" class="section-link-btn" onclick="loadShop('all')">View Full Catalog &rarr;</button>
+        </div>
+
+        <div class="bento-grid">
+            <button type="button" class="bento-tile bento-video-games" onclick="loadShop('video-games')">
+                <div class="bento-top">
+                    <span class="bento-icon"><i class="fa-solid fa-gamepad"></i></span>
+                    <span id="bento-count-video-games" class="bento-count">39 Items</span>
+                </div>
+                <h3>Video Games</h3>
+                <p>Console &amp; PC blockbusters, RPG epics, and free-to-play favorites.</p>
+                <span class="bento-cta">Browse Video Games &rarr;</span>
+            </button>
+
+            <button type="button" class="bento-tile bento-controllers" onclick="loadShop('controllers')">
+                <div class="bento-top">
+                    <span class="bento-icon"><i class="fa-solid fa-microchip"></i></span>
+                    <span id="bento-count-controllers" class="bento-count">Controllers</span>
+                </div>
+                <h3>Controllers</h3>
+                <p>Pro wireless gamepads, adaptive triggers, and charging docks.</p>
+                <span class="bento-cta">Browse Controllers &rarr;</span>
+            </button>
+
+            <button type="button" class="bento-tile bento-pc-gear" onclick="loadShop('pc-audio-gear')">
+                <div class="bento-top">
+                    <span class="bento-icon"><i class="fa-solid fa-headphones"></i></span>
+                    <span id="bento-count-pc-gear" class="bento-count">PC &amp; Audio</span>
+                </div>
+                <h3>PC &amp; Audio Gear</h3>
+                <p>Studio mics, gaming headsets, mechanical keyboards, mice &amp; displays.</p>
+                <span class="bento-cta">Browse PC &amp; Audio &rarr;</span>
+            </button>
+
+            <button type="button" class="bento-tile bento-collectibles" onclick="loadShop('collectibles')">
+                <div class="bento-top">
+                    <span class="bento-icon"><i class="fa-solid fa-star"></i></span>
+                    <span id="bento-count-collectibles" class="bento-count">Collectibles</span>
+                </div>
+                <h3>Collectibles</h3>
+                <p>RGB chairs, 55&quot; gaming desks, LED accent strips, cases &amp; stands.</p>
+                <span class="bento-cta">Browse Collectibles &rarr;</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- 3. PokéMart Bulletin Board -->
+    <section id="pokemart-board" class="landing-section" aria-label="PokéMart Bulletin Board">
+        <div class="bulletin-frame">
+            <div class="bulletin-header">
+                <h2>&#128204; PokéMart Bulletin Board &mdash; Store Drops &amp; Trainer Notes</h2>
+                <span class="bulletin-pill">Updated Live</span>
+            </div>
+
+            <div class="bulletin-grid">
+                <article class="pin-card pin-red">
+                    <span class="pushpin pushpin-red" aria-hidden="true"></span>
+                    <h3>&#128293; Staff Favorite Drop</h3>
+                    <p>Hand-picked Master Picks across console adventures, high-FPS gear, and top-rated desk upgrades.</p>
+                    <button type="button" class="pin-action-btn" onclick="loadShop('featured')">
+                        Explore Master Picks &rarr;
+                    </button>
+                </article>
+
+                <article class="pin-card pin-blue">
+                    <span class="pushpin pushpin-blue" aria-hidden="true"></span>
+                    <h3>&#127918; Free-to-Play Vault ($0.00)</h3>
+                    <p>Jump straight into <strong>Counter-Strike 2</strong>, <strong>Fortnite</strong>, <strong>Apex Legends</strong>, and <strong>Overwatch 2</strong> at $0.00.</p>
+                    <button type="button" class="pin-action-btn" onclick="loadShopFreeVault()">
+                        Open $0.00 Vault &rarr;
+                    </button>
+                </article>
+
+                <article class="pin-card pin-green">
+                    <span class="pushpin pushpin-green" aria-hidden="true"></span>
+                    <h3>&#128230; Trainer Perks &amp; Order Tracking</h3>
+                    <p>Every checkout generates an instant <strong>Order ID</strong> and saves a full receipt inside your Profile Order History.</p>
+                    <button type="button" class="pin-action-btn" onclick="openProfileOrLogin()">
+                        View Profile &amp; Orders &rarr;
+                    </button>
+                </article>
+
+                <article class="pin-card pin-yellow pin-notes-card">
+                    <span class="pushpin pushpin-yellow" aria-hidden="true"></span>
+                    <h3>&#9997;&#65039; Live Trainer Board (Pin a Note!)</h3>
+                    <div id="trainer-board-notes" class="trainer-notes-list"></div>
+                    <form id="trainer-note-form" class="trainer-note-form" onsubmit="pinBoardNote(event)">
+                        <input type="text" id="board-note-author" class="board-input" placeholder="Trainer name" maxlength="24" required>
+                        <input type="text" id="board-note-text" class="board-input" placeholder="Drop a game rec or tip..." maxlength="110" required>
+                        <button type="submit" class="board-pin-btn">Pin Note</button>
+                    </form>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Live Master Picks Row -->
+    <section class="landing-section" aria-label="Master Picks">
+        <div class="section-heading-row">
+            <div>
+                <span class="section-eyebrow">&#9733; Top Rated by Clerks</span>
+                <h2 class="section-title">Master Picks</h2>
+            </div>
+            <button type="button" class="section-link-btn" onclick="loadShop('featured')">See All Best Sellers &rarr;</button>
+        </div>
+
+        <div id="landing-master-picks" class="master-picks-grid">
+            <div class="empty-catalog">Loading Master Picks...</div>
+        </div>
+    </section>
+
+    <!-- 5. About PokéMart & Meet the Creator -->
+    <section id="about-store" class="landing-section about-section" aria-label="About PokéMart and Creator">
+        <div class="about-grid">
+            <div class="about-card about-brand">
+                <span class="section-eyebrow">Our Story</span>
+                <h2>About PokéMart</h2>
+                <p>
+                    PokéMart blends the warmth and tactile delight of a classic handheld item shop with a fast, production-grade e-commerce storefront. Every product card, class filter, instant search query, and checkout order is backed by a live Spring Boot &amp; MySQL REST API.
+                </p>
+                <p>
+                    Whether you're hunting for an open-world RPG, upgrading to a wireless pro controller, or dialing in an RGB battle station, PokéMart is built to make discovering games and gear effortless and fun.
+                </p>
+                <div class="about-highlights">
+                    <span><i class="fa-solid fa-check-circle"></i> Live JWT Authentication</span>
+                    <span><i class="fa-solid fa-check-circle"></i> Persistent Shopping Bag</span>
+                    <span><i class="fa-solid fa-check-circle"></i> Instant Order Receipts</span>
+                </div>
+            </div>
+
+            <div class="about-card about-creator">
+                <span class="section-eyebrow">Meet the Creator</span>
+                <div class="creator-header">
+                    <div class="creator-monogram" aria-hidden="true">MT</div>
+                    <div>
+                        <h3>Michael Trevino</h3>
+                        <span class="creator-role">Full-Stack Engineer &bull; Business Admin &amp; Marketing</span>
+                    </div>
+                </div>
+                <p>
+                    Combining a background in <strong>Business Administration &amp; Marketing</strong> with hands-on <strong>full-stack software engineering</strong>, Michael builds user-focused web applications that pair crisp brand storytelling with clean, scalable backend architecture.
+                </p>
+                <div class="tech-pills" aria-label="Technology stack">
+                    <span class="tech-pill">Java 17</span>
+                    <span class="tech-pill">Spring Boot</span>
+                    <span class="tech-pill">MySQL</span>
+                    <span class="tech-pill">REST API</span>
+                    <span class="tech-pill">JavaScript</span>
+                    <span class="tech-pill">Bootstrap</span>
+                </div>
+                <a id="about-linkedin-link" class="btn linkedin-cta-btn" href="https://www.linkedin.com/in/michael-trevino-9b8838437/" target="_blank" rel="noopener noreferrer">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                        <path d="M4.98 3.5C4.98 4.88 3.87 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.5 8h4V23h-4V8zm7.5 0h3.8v2.05h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1V23h-4v-7.85c0-1.87-.03-4.28-2.61-4.28-2.61 0-3.01 2.04-3.01 4.14V23h-4V8z"/>
+                    </svg>
+                    Connect on LinkedIn &#8599;
+                </a>
+            </div>
+        </div>
+    </section>
+</div>
