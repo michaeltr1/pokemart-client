@@ -1,19 +1,35 @@
 {{#products}}
-<div class="product">
-    <div>
-        <h4>{{name}}</h4>
-        <div class="photo">
-            <img src="./images/products/{{imageUrl}}" alt=""
-                onclick="showImageDetailForm(`{{name}}`,'./images/products/{{imageUrl}}')">
-            <h4 class="price">${{price}}</h4>
+<div class="product" data-category="{{categoryId}}">
+    <div class="product-body">
+        <div class="product-badges">
+            <span class="badge-pill class-badge class-{{categoryId}}">{{itemClassLabel}}</span>
+            <span class="badge-pill subclass-badge">{{subCategory}}</span>
+            {{#featured}}
+            <span class="badge-pill featured-badge">&#9733; Master Pick</span>
+            {{/featured}}
         </div>
-        <div>
+        <h4 class="product-title">{{name}}</h4>
+        <div class="photo">
+            <img src="./images/products/{{imageUrl}}" alt="{{name}}"
+                onclick="showImageDetailForm(`{{name}}`,'./images/products/{{imageUrl}}')">
+            <div class="price-block">
+                <h4 class="price {{priceClass}}">{{priceDisplay}}</h4>
+                <span class="price-sub">{{priceSubtext}}</span>
+                <div class="stock-status {{stockClass}}">{{stockText}}</div>
+            </div>
+        </div>
+        <div class="product-description">
             <p>{{description}}</p>
         </div>
-
     </div>
     <div class="add-button">
         <button class="btn btn-success" onclick="cartService.addToCart({{productId}})">Add to Cart</button>
     </div>
 </div>
 {{/products}}
+{{#isEmpty}}
+<div class="empty-catalog">
+    <h4>No matching items in the PokéMart</h4>
+    <p>Try widening your price range or choosing a different Item Class or Sub-Class.</p>
+</div>
+{{/isEmpty}}

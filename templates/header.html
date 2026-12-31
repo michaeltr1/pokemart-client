@@ -1,15 +1,26 @@
 
 {{#loggedin}}
 <div id="links">
-    <img src="./images/logo.svg" alt="videogamestore logo">
-    <a href="#" onclick="loadHome()">Home</a>
-    <a href="#" onclick="editProfile()">Profile</a>
-    <a href="#" onclick="showCart()">View Cart</a>
+    <a href="#" class="brand-logo" onclick="loadHome(); return false;" aria-label="PokéMart Home">
+        <svg class="pokeball-icon" viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
+            <circle cx="20" cy="20" r="18" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>
+            <path d="M2 20 A18 18 0 0 1 38 20 Z" fill="#dc2626" stroke="#0f172a" stroke-width="2.5"/>
+            <line x1="2" y1="20" x2="38" y2="20" stroke="#0f172a" stroke-width="3"/>
+            <circle cx="20" cy="20" r="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>
+            <circle cx="20" cy="20" r="2.5" fill="#1d4ed8"/>
+        </svg>
+        <span class="brand-text">Poké<span class="brand-accent">Mart</span></span>
+    </a>
+    <a href="#" class="nav-link-item" onclick="loadHome()">Home</a>
+    <a href="#" class="nav-link-item" onclick="editProfile()">Profile</a>
+    <a href="#" class="nav-link-item" onclick="showCart()">View Cart</a>
 </div>
 
-<div>
-    Welcome&nbsp;<span style="font-weight: bold">{{username}}</span>&nbsp;|&nbsp;<a href="#" onclick="userService.logout();return false;">logout</a>
-    <div class="cart" onclick="showCart()">
+<div class="header-actions">
+    <span class="welcome-user">Welcome&nbsp;<span class="username-badge">{{username}}</span></span>
+    <span class="header-divider">|</span>
+    <a href="#" class="auth-link" onclick="userService.logout();return false;">Logout</a>
+    <div class="cart" onclick="showCart()" title="View Cart">
         <i class="fa-solid fa-cart-shopping"></i>
         <div id="cart-items">0</div>
     </div>
@@ -17,11 +28,20 @@
 {{/loggedin}}
 {{#loggedout}}
 <div id="links">
-    <img src="./images/logo.svg" alt="videogamestore logo">
-    <a href="#" onclick="loadHome()">Home</a>
+    <a href="#" class="brand-logo" onclick="loadHome(); return false;" aria-label="PokéMart Home">
+        <svg class="pokeball-icon" viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
+            <circle cx="20" cy="20" r="18" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>
+            <path d="M2 20 A18 18 0 0 1 38 20 Z" fill="#dc2626" stroke="#0f172a" stroke-width="2.5"/>
+            <line x1="2" y1="20" x2="38" y2="20" stroke="#0f172a" stroke-width="3"/>
+            <circle cx="20" cy="20" r="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>
+            <circle cx="20" cy="20" r="2.5" fill="#1d4ed8"/>
+        </svg>
+        <span class="brand-text">Poké<span class="brand-accent">Mart</span></span>
+    </a>
+    <a href="#" class="nav-link-item" onclick="loadHome()">Home</a>
 </div>
 
-<div>
-    <a href="#"  onclick="showLoginForm();return false;">login</a>
+<div class="header-actions">
+    <a href="#" class="auth-link login-pill" onclick="showLoginForm();return false;">Trainer Login</a>
 </div>
 {{/loggedout}}

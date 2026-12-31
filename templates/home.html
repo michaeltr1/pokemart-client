@@ -1,5 +1,20 @@
-<div class="filter-box">
-    <h3>Filter</h3>
+<div id="filter" class="filter-box">
+    <div class="filter-header">
+        <h3>PokéMart Filters</h3>
+        <span class="filter-subtitle">Find Games &amp; Trainer Gear</span>
+    </div>
+
+    <div class="form-floating mb-3">
+        <select id="sort-select" class="form-select" onchange="productService.setSort(this.value)">
+            <option value="class-default" selected>Item Class (Default)</option>
+            <option value="featured">&#9733; Master Picks First</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="name-asc">Name: A to Z</option>
+            <option value="subclass-asc">Sub-Class: A to Z</option>
+        </select>
+        <label for="sort-select">Sort By</label>
+    </div>
 
     <div class="form-floating mb-3">
         <select id="category-select" class="form-select" onchange="setCategory(this)">
@@ -8,16 +23,16 @@
         <label for="category-select">Category</label>
     </div>
 
-    <div class="mb-3">
+    <div class="mb-3 price-slider-group">
         <label for="min-price" class="form-label">Minimum Price: $<span id="min-price-display">0</span></label>
-        <input type="range" class="form-range" id="min-price" min="0" max="200" value="0"
+        <input type="range" class="form-range" id="min-price" min="0" max="300" value="0"
                oninput="document.getElementById('min-price-display').innerText = this.value"
                onchange="setMinPrice(this)">
     </div>
 
-    <div class="mb-3">
-        <label for="max-price" class="form-label">Maximum Price: $<span id="max-price-display">200</span></label>
-        <input type="range" class="form-range" id="max-price" min="0" max="200" value="200"
+    <div class="mb-3 price-slider-group">
+        <label for="max-price" class="form-label">Maximum Price: $<span id="max-price-display">300</span></label>
+        <input type="range" class="form-range" id="max-price" min="0" max="300" value="300"
                oninput="document.getElementById('max-price-display').innerText = this.value"
                onchange="setMaxPrice(this)">
     </div>
@@ -25,19 +40,50 @@
     <div class="form-floating mb-3">
         <select id="subcategory-select" class="form-select" onchange="setSubcategory(this)">
             <option value="">Show All</option>
-            <option>Action</option>
-            <option>Adventure</option>
-            <option>RPG</option>
-            <option>Sports</option>
-            <option>Racing</option>
-            <option>Shooter</option>
-            <option>Fighting</option>
-            <option>Strategy</option>
-            <option>Simulation</option>
-            <option>Puzzle</option>
+            <optgroup label="Game Genres">
+                <option value="Action">Action</option>
+                <option value="Adventure">Adventure</option>
+                <option value="Fighting">Fighting</option>
+                <option value="Puzzle">Puzzle</option>
+                <option value="Racing">Racing</option>
+                <option value="RPG">RPG</option>
+                <option value="Shooter">Shooter</option>
+                <option value="Simulation">Simulation</option>
+                <option value="Sports">Sports</option>
+                <option value="Strategy">Strategy</option>
+            </optgroup>
+            <optgroup label="Gear &amp; Accessories">
+                <option value="Accessory">Accessory</option>
+                <option value="Audio">Audio</option>
+                <option value="Controller">Controller</option>
+                <option value="Display">Display</option>
+                <option value="Furniture">Furniture</option>
+                <option value="Lighting">Lighting</option>
+                <option value="Peripheral">Peripheral</option>
+                <option value="Streaming">Streaming</option>
+            </optgroup>
         </select>
-        <label for="subcategory-select">Genre</label>
+        <label for="subcategory-select">Sub-Class / Genre</label>
     </div>
 
 </div>
-<div id="content" class="content"></div>
+<div class="storefront-area">
+    <div class="department-bar" role="tablist" aria-label="PokéMart Item Classes">
+        <div class="department-tabs">
+            <button type="button" class="dept-tab active" data-category="0" role="tab" aria-selected="true" onclick="selectDepartment(0)">
+                <span class="dept-dot dept-dot-all"></span>All Items
+            </button>
+            <button type="button" class="dept-tab dept-tab-1" data-category="1" role="tab" aria-selected="false" onclick="selectDepartment(1)">
+                <span class="dept-dot dept-dot-1"></span>Console Class
+            </button>
+            <button type="button" class="dept-tab dept-tab-2" data-category="2" role="tab" aria-selected="false" onclick="selectDepartment(2)">
+                <span class="dept-dot dept-dot-2"></span>PC Class
+            </button>
+            <button type="button" class="dept-tab dept-tab-3" data-category="3" role="tab" aria-selected="false" onclick="selectDepartment(3)">
+                <span class="dept-dot dept-dot-3"></span>Gear Class
+            </button>
+        </div>
+        <div id="catalog-count" class="catalog-count"></div>
+    </div>
+    <div id="content" class="content"></div>
+</div>

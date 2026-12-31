@@ -30,10 +30,76 @@ function showImageDetailForm(product, imageUrl)
 
 function loadHome()
 {
-    templateBuilder.build('home',{},'main')
+    templateBuilder.build('home', {}, 'main', () => {
+        syncFilterControls();
+        categoryService.getAllCategories((categories) => {
+            loadCategories(categories);
+            syncFilterControls();
+        });
+        productService.search();
+    });
+}
 
+function syncDepartmentTabs(categoryId)
+{
+    const activeCat = String(categoryId || 0);
+    const tabs = document.querySelectorAll(".dept-tab");
+    tabs.forEach(tab => {
+        const isActive = tab.getAttribute("data-category") === activeCat;
+        tab.classList.toggle("active", isActive);
+        tab.setAttribute("aria-selected", isActive ? "true" : "false");
+    });
+}
+
+function syncFilterControls()
+{
+    const activeCat = productService.filter.cat ? String(productService.filter.cat) : "0";
+    const categorySelect = document.getElementById("category-select");
+    if (categorySelect) categorySelect.value = activeCat;
+
+    const subSelect = document.getElementById("subcategory-select");
+    if (subSelect) subSelect.value = productService.filter.subCategory || "";
+
+    const sortSelect = document.getElementById("sort-select");
+    if (sortSelect) sortSelect.value = productService.sortBy || "class-default";
+
+    const minSlider = document.getElementById("min-price");
+    const minDisplay = document.getElementById("min-price-display");
+    if (minSlider && minDisplay)
+    {
+        const minVal = productService.filter.minPrice || 0;
+        minSlider.value = minVal;
+        minDisplay.innerText = minVal;
+    }
+
+    const maxSlider = document.getElementById("max-price");
+    const maxDisplay = document.getElementById("max-price-display");
+    if (maxSlider && maxDisplay)
+    {
+        const maxVal = productService.filter.maxPrice || (maxSlider.max || 300);
+        maxSlider.value = maxVal;
+        maxDisplay.innerText = maxVal;
+    }
+
+    syncDepartmentTabs(activeCat);
+}
+
+function selectDepartment(categoryId)
+{
+    const categorySelect = document.getElementById("category-select");
+    if (categorySelect)
+    {
+        categorySelect.value = String(categoryId);
+    }
+
+    syncDepartmentTabs(categoryId);
+    productService.addCategoryFilter(categoryId);
     productService.search();
-    categoryService.getAllCategories(loadCategories);
+}
+
+function setSort(control)
+{
+    productService.setSort(control.value);
 }
 
 function editProfile()
@@ -79,6 +145,7 @@ function clearCart()
 
 function setCategory(control)
 {
+    syncDepartmentTabs(control.value);
     productService.addCategoryFilter(control.value);
     productService.search();
 
@@ -109,7 +176,8 @@ function setMaxPrice(control)
     const label = document.getElementById("max-price-display")
     label.innerText = control.value;
 
-    const value = control.value != 200 ? control.value : "";
+    const maxLimit = Number(control.max) || 300;
+    const value = Number(control.value) < maxLimit ? control.value : "";
     productService.addMaxPriceFilter(value)
     productService.search();
 

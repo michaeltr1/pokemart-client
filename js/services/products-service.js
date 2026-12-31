@@ -3,7 +3,8 @@ let productService;
 class ProductService {
 
     photos = [];
-
+    products = [];
+    sortBy = "class-default";
 
     filter = {
         cat: undefined,
@@ -49,9 +50,18 @@ class ProductService {
         return this.photos.filter(p => p == photo).length > 0;
     }
 
+    getClassLabel(categoryId)
+    {
+        const id = Number(categoryId);
+        if (id === 1) return "Console Class";
+        if (id === 2) return "PC Class";
+        if (id === 3) return "Gear Class";
+        return "";
+    }
+
     addCategoryFilter(cat)
     {
-        if(cat == 0) this.clearCategoryFilter();
+        if(cat == 0 || cat == "") this.clearCategoryFilter();
         else this.filter.cat = cat;
     }
     addMinPriceFilter(price)
@@ -87,24 +97,131 @@ class ProductService {
         this.filter.subCategory = undefined;
     }
 
+    setSort(sortMode)
+    {
+        this.sortBy = sortMode || "class-default";
+        this.renderProducts();
+    }
+
+    sortProducts(products)
+    {
+        const compareText = (a, b) =>
+            (a || "").localeCompare(b || "", undefined, { sensitivity: "base" });
+
+        return [...products].sort((a, b) => {
+            const catA = Number(a.categoryId || 999);
+            const catB = Number(b.categoryId || 999);
+            const priceA = Number(a.price || 0);
+            const priceB = Number(b.price || 0);
+            const subA = a.subCategory || "";
+            const subB = b.subCategory || "";
+            const nameA = a.name || "";
+            const nameB = b.name || "";
+
+            switch (this.sortBy)
+            {
+                case "featured":
+                {
+                    const featDiff = (b.featured === true ? 1 : 0) - (a.featured === true ? 1 : 0);
+                    if (featDiff !== 0) return featDiff;
+                    if (priceB !== priceA) return priceB - priceA;
+                    return compareText(nameA, nameB);
+                }
+                case "price-asc":
+                    if (priceA !== priceB) return priceA - priceB;
+                    return compareText(nameA, nameB);
+                case "price-desc":
+                    if (priceB !== priceA) return priceB - priceA;
+                    return compareText(nameA, nameB);
+                case "name-asc":
+                    return compareText(nameA, nameB);
+                case "subclass-asc":
+                {
+                    const subDiff = compareText(subA, subB);
+                    if (subDiff !== 0) return subDiff;
+                    return compareText(nameA, nameB);
+                }
+                case "class-default":
+                default:
+                {
+                    if (catA !== catB) return catA - catB;
+                    const subDiff = compareText(subA, subB);
+                    if (subDiff !== 0) return subDiff;
+                    return compareText(nameA, nameB);
+                }
+            }
+        });
+    }
+
+    decorateProduct(product)
+    {
+        const normalizedSubCategory = product.subCategory ?? product.subcategory ?? "";
+        const priceNum = Number(product.price || 0);
+        const isFree = priceNum === 0;
+        const hasStock = product.stock !== undefined && product.stock !== null;
+        const stockNum = hasStock ? Number(product.stock) : 0;
+        const itemClassLabel = this.getClassLabel(product.categoryId);
+
+        let stockText = "";
+        let stockClass = "";
+        if (hasStock)
+        {
+            if (stockNum > 0)
+            {
+                stockText = `In Stock (${stockNum})`;
+            }
+            else
+            {
+                stockText = "Out of Stock";
+                stockClass = "out-of-stock";
+            }
+        }
+
+        if (this.photos.length > 0 && !this.hasPhoto(product.imageUrl))
+        {
+            product.imageUrl = "no-image.jpg";
+        }
+
+        return {
+            ...product,
+            subCategory: normalizedSubCategory,
+            featured: product.featured === true,
+            itemClassLabel: itemClassLabel,
+            priceDisplay: isFree ? "FREE" : `$${priceNum.toFixed(2)}`,
+            priceClass: isFree ? "price-free" : "",
+            priceSubtext: isFree ? "$0.00" : "",
+            stockText: stockText,
+            stockClass: stockClass
+        };
+    }
+
+    renderProducts()
+    {
+        const sortedProducts = this.sortProducts(this.products);
+        const data = {
+            products: sortedProducts,
+            isEmpty: sortedProducts.length === 0
+        };
+
+        const countEl = document.getElementById("catalog-count");
+        if (countEl)
+        {
+            const total = sortedProducts.length;
+            countEl.innerText = `${total} ${total === 1 ? "item" : "items"}`;
+        }
+
+        templateBuilder.build('product', data, 'content', this.enableButtons);
+    }
+
     search()
     {
         const url = `${config.baseUrl}/products${this.filter.queryString()}`;
 
         axios.get(url)
              .then(response => {
-                 let data = {};
-                 data.products = response.data;
-
-                 data.products.forEach(product => {
-                     if(!this.hasPhoto(product.imageUrl))
-                     {
-                         product.imageUrl = "no-image.jpg";
-                     }
-                 })
-
-                 templateBuilder.build('product', data, 'content', this.enableButtons);
-
+                 const rawProducts = Array.isArray(response.data) ? response.data : [];
+                 this.products = rawProducts.map(product => this.decorateProduct(product));
+                 this.renderProducts();
              })
             .catch(error => {
 
