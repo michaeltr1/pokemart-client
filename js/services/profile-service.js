@@ -58,6 +58,10 @@ class ProfileService
                  };
 
                  templateBuilder.build("profile", profileData, "main", () => {
+                     if (typeof avatarService !== "undefined" && avatarService)
+                     {
+                         avatarService.applyAvatarToDOM();
+                     }
                      this.loadOrderHistory(profileData);
                  });
              })

@@ -500,18 +500,9 @@ class ProductService {
     {
         const buttons = [...document.querySelectorAll(".add-button")];
 
-        if(userService.isLoggedIn())
-        {
-            buttons.forEach(button => {
-                button.classList.remove("invisible")
-            });
-        }
-        else
-        {
-            buttons.forEach(button => {
-                button.classList.add("invisible")
-            });
-        }
+        buttons.forEach(button => {
+            button.classList.remove("invisible");
+        });
     }
 
 }

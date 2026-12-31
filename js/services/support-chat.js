@@ -209,6 +209,11 @@ class SupportChatService {
     {
         if (!faq) return;
 
+        if (typeof soundService !== "undefined" && soundService)
+        {
+            soundService.playBlip();
+        }
+
         this.appendMessage("user", faq.label);
 
         if (this.typingTimer)

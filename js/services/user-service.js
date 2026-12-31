@@ -83,6 +83,18 @@ class UserService {
             {
                 cartService.updateCartDisplay();
             }
+            if (typeof soundService !== "undefined" && soundService)
+            {
+                soundService.updateToggleButton();
+            }
+            if (typeof avatarService !== "undefined" && avatarService)
+            {
+                avatarService.applyAvatarToDOM();
+            }
+            if (typeof battleService !== "undefined" && battleService)
+            {
+                battleService.applyVictoryBadgeToHeader();
+            }
         });
     }
 
@@ -104,6 +116,11 @@ class UserService {
                  }
 
                  this.login(username, password);
+
+                 if (typeof soundService !== "undefined" && soundService)
+                 {
+                     soundService.playCheckoutJingle();
+                 }
 
                  templateBuilder.append("message", {
                      message: `Account created! Welcome to PokéMart, ${username}!`
@@ -128,6 +145,11 @@ class UserService {
                 else if (status === 400)
                 {
                     friendlyError = "That username is already taken or invalid — try another one.";
+                }
+
+                if (typeof soundService !== "undefined" && soundService)
+                {
+                    soundService.playError();
                 }
 
                 if (typeof showRegisterInlineError === "function")
@@ -156,9 +178,23 @@ class UserService {
                 this.setHeaderLogin();
 
                 productService.enableButtons();
-                cartService.loadCart();
+
+                if (cartService && cartService.pendingProductId !== null && cartService.pendingProductId !== undefined)
+                {
+                    const savedProductId = cartService.pendingProductId;
+                    cartService.pendingProductId = null;
+                    cartService.addToCart(savedProductId, null, true);
+                }
+                else if (cartService)
+                {
+                    cartService.loadCart();
+                }
             })
             .catch(error => {
+                if (typeof soundService !== "undefined" && soundService)
+                {
+                    soundService.playError();
+                }
                 const data = {
                     error: "Login failed."
                 };
@@ -176,6 +212,7 @@ class UserService {
         if (cartService)
         {
             cartService.lastOrderConfirmation = null;
+            cartService.pendingProductId = null;
             cartService.cart = {
                 items: [],
                 total: 0

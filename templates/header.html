@@ -83,18 +83,23 @@
 
 <div class="header-actions">
     <div class="trainer-greeting">
-        <span class="trainer-avatar" aria-hidden="true">
-            <svg viewBox="0 0 36 36" width="28" height="28">
-                <circle cx="18" cy="18" r="17" fill="#fef08a" stroke="#0f4c5c" stroke-width="2"/>
-                <path d="M8 16 C8 9 28 9 28 16 Z" fill="#ef4444" stroke="#0f4c5c" stroke-width="1.8"/>
-                <path d="M14 14 A4 4 0 0 1 22 14 Z" fill="#ffffff"/>
-                <circle cx="14" cy="21" r="1.6" fill="#0f4c5c"/>
-                <circle cx="22" cy="21" r="1.6" fill="#0f4c5c"/>
-                <path d="M15 25 Q18 28 21 25" fill="none" stroke="#0f4c5c" stroke-width="1.8" stroke-linecap="round"/>
-            </svg>
-        </span>
+        <button type="button" id="header-avatar-btn" class="trainer-avatar-btn" title="Change Pokémon Avatar" aria-label="Change Pokémon Avatar" onclick="avatarService.openPicker()">
+            <span id="header-avatar-frame" class="trainer-avatar-frame">
+                <svg class="classic-trainer-svg" viewBox="0 0 36 36" width="100%" height="100%" aria-hidden="true">
+                    <circle cx="18" cy="18" r="17" fill="#fef08a"/>
+                    <path d="M8 16 C8 9 28 9 28 16 Z" fill="#ef4444" stroke="#0f4c5c" stroke-width="1.8"/>
+                    <path d="M14 14 A4 4 0 0 1 22 14 Z" fill="#ffffff"/>
+                    <circle cx="14" cy="21" r="1.6" fill="#0f4c5c"/>
+                    <circle cx="22" cy="21" r="1.6" fill="#0f4c5c"/>
+                    <path d="M15 25 Q18 28 21 25" fill="none" stroke="#0f4c5c" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+            </span>
+            <span class="avatar-edit-badge" aria-hidden="true"><i class="fa-solid fa-camera"></i></span>
+        </button>
         <span class="welcome-text">Welcome, <strong>{{username}}</strong>!</span>
+        <span id="boss-vip-badge" class="boss-vip-badge hidden" title="Defeated Store Boss Remsey!">&#128081; Beat Boss Remsey</span>
     </div>
+    <button type="button" id="sound-toggle-btn" class="sound-toggle-btn" aria-label="Mute sound effects" aria-pressed="false" title="Toggle Retro Sound Effects" onclick="soundService.toggleMute()">🔊</button>
     <a href="#" class="btn-logout-pill" onclick="userService.logout();return false;">Logout</a>
     <div class="cart" onclick="showCart()" title="View Bag">
         <i class="fa-solid fa-cart-shopping"></i>
@@ -185,18 +190,23 @@
 
 <div class="header-actions">
     <div class="trainer-greeting">
-        <span class="trainer-avatar" aria-hidden="true">
-            <svg viewBox="0 0 36 36" width="28" height="28">
-                <circle cx="18" cy="18" r="17" fill="#fef08a" stroke="#0f4c5c" stroke-width="2"/>
-                <path d="M8 16 C8 9 28 9 28 16 Z" fill="#ef4444" stroke="#0f4c5c" stroke-width="1.8"/>
-                <path d="M14 14 A4 4 0 0 1 22 14 Z" fill="#ffffff"/>
-                <circle cx="14" cy="21" r="1.6" fill="#0f4c5c"/>
-                <circle cx="22" cy="21" r="1.6" fill="#0f4c5c"/>
-                <path d="M15 25 Q18 28 21 25" fill="none" stroke="#0f4c5c" stroke-width="1.8" stroke-linecap="round"/>
-            </svg>
-        </span>
+        <button type="button" id="header-avatar-btn" class="trainer-avatar-btn" title="Change Pokémon Avatar" aria-label="Change Pokémon Avatar" onclick="avatarService.openPicker()">
+            <span id="header-avatar-frame" class="trainer-avatar-frame">
+                <svg class="classic-trainer-svg" viewBox="0 0 36 36" width="100%" height="100%" aria-hidden="true">
+                    <circle cx="18" cy="18" r="17" fill="#fef08a"/>
+                    <path d="M8 16 C8 9 28 9 28 16 Z" fill="#ef4444" stroke="#0f4c5c" stroke-width="1.8"/>
+                    <path d="M14 14 A4 4 0 0 1 22 14 Z" fill="#ffffff"/>
+                    <circle cx="14" cy="21" r="1.6" fill="#0f4c5c"/>
+                    <circle cx="22" cy="21" r="1.6" fill="#0f4c5c"/>
+                    <path d="M15 25 Q18 28 21 25" fill="none" stroke="#0f4c5c" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+            </span>
+            <span class="avatar-edit-badge" aria-hidden="true"><i class="fa-solid fa-camera"></i></span>
+        </button>
         <span class="welcome-text">Welcome, <strong>Trainer</strong>!</span>
+        <span id="boss-vip-badge" class="boss-vip-badge hidden" title="Defeated Store Boss Remsey!">&#128081; Beat Boss Remsey</span>
     </div>
+    <button type="button" id="sound-toggle-btn" class="sound-toggle-btn" aria-label="Mute sound effects" aria-pressed="false" title="Toggle Retro Sound Effects" onclick="soundService.toggleMute()">🔊</button>
     <a href="#" class="btn-signup-pill" onclick="showRegisterForm();return false;">Sign Up</a>
     <a href="#" class="btn-logout-pill" onclick="showLoginForm();return false;">Login</a>
 </div>
