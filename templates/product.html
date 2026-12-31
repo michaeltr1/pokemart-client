@@ -28,7 +28,7 @@
             <span class="stock-pill {{stockPillClass}}">{{stockPillText}}</span>
         </div>
         <div class="add-button">
-            <button class="btn cta-pill {{ctaClass}}" onclick="cartService.addToCart({{productId}})">
+            <button class="btn cta-pill {{ctaClass}}" onclick="cartService.addToCart({{productId}}, this)">
                 Add to bag <i class="fa-solid fa-cart-shopping"></i>
             </button>
         </div>

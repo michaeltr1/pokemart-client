@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" width="600" height="360">
+  <defs>
+    <linearGradient id="gtabg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="55%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#14532d"/>
+    </linearGradient>
+    <linearGradient id="sunset" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="50%" stop-color="#facc15"/>
+      <stop offset="100%" stop-color="#22c55e"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="360" rx="14" fill="url(#gtabg)"/>
+  <rect x="24" y="24" width="170" height="145" rx="8" fill="#f97316" opacity="0.85"/>
+  <rect x="206" y="24" width="188" height="145" rx="8" fill="#0ea5e9" opacity="0.85"/>
+  <rect x="406" y="24" width="170" height="145" rx="8" fill="#22c55e" opacity="0.85"/>
+  <rect x="24" y="181" width="265" height="155" rx="8" fill="#eab308" opacity="0.82"/>
+  <rect x="301" y="181" width="275" height="155" rx="8" fill="#ec4899" opacity="0.78"/>
+  <rect x="18" y="18" width="564" height="324" rx="10" fill="#0f172a" opacity="0.48"/>
+  <text x="300" y="148" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="46" font-weight="900" fill="#ffffff" stroke="#000000" stroke-width="3" letter-spacing="2">GRAND THEFT AUTO</text>
+  <rect x="220" y="176" width="160" height="86" rx="12" fill="#15803d" stroke="#ffffff" stroke-width="4"/>
+  <text x="300" y="236" text-anchor="middle" font-family="Georgia, serif" font-size="56" font-weight="900" fill="#facc15" stroke="#052e16" stroke-width="2">FIVE</text>
+  <rect x="180" y="284" width="240" height="6" rx="3" fill="url(#sunset)"/>
+  <text x="300" y="316" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#e2e8f0" letter-spacing="4">LOS SANTOS EDITION</text>
+</svg>

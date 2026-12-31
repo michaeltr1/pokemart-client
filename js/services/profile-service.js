@@ -137,6 +137,7 @@ class ProfileService
                 city: order.city || (profileData && profileData.city) || "",
                 state: order.state || (profileData && profileData.state) || "",
                 zip: order.zip || (profileData && profileData.zip) || "",
+                shippingMethod: order.shippingMethod || "",
                 shippingAmount: shippingAmount,
                 total: total,
                 items: items
@@ -160,7 +161,9 @@ class ProfileService
                     byId.set(key, {
                         ...existing,
                         items: existing.items.length > 0 ? existing.items : norm.items,
-                        total: existing.total > 0 ? existing.total : norm.total,
+                        shippingMethod: existing.shippingMethod || norm.shippingMethod,
+                        shippingAmount: norm.shippingAmount !== undefined ? norm.shippingAmount : existing.shippingAmount,
+                        total: norm.total > 0 ? norm.total : existing.total,
                         address: existing.address || norm.address,
                         city: existing.city || norm.city,
                         state: existing.state || norm.state,
@@ -350,11 +353,16 @@ class ProfileService
                 card.appendChild(itemsList);
             }
 
-            if (order.shippingAmount > 0)
+            if (order.shippingMethod || order.shippingAmount > 0)
             {
                 const shipDiv = document.createElement("div");
                 shipDiv.className = "order-shipping-note";
-                shipDiv.innerText = `Includes $${Number(order.shippingAmount).toFixed(2)} shipping`;
+                const feeText = Number(order.shippingAmount || 0) === 0
+                    ? "FREE"
+                    : `$${Number(order.shippingAmount).toFixed(2)}`;
+                shipDiv.innerText = order.shippingMethod
+                    ? `Delivery: ${order.shippingMethod} (${feeText})`
+                    : `Includes $${Number(order.shippingAmount).toFixed(2)} shipping`;
                 card.appendChild(shipDiv);
             }
 

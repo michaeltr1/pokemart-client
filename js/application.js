@@ -347,7 +347,7 @@ function hydrateLandingProducts(products)
             ctaBtn.type = "button";
             ctaBtn.className = `btn cta-pill ${product.ctaClass || "btn-poke-red"}`;
             ctaBtn.innerHTML = `Add to bag <i class="fa-solid fa-cart-shopping"></i>`;
-            ctaBtn.addEventListener("click", () => addToBagFromLanding(product.productId));
+            ctaBtn.addEventListener("click", () => addToBagFromLanding(product.productId, ctaBtn));
             footer.appendChild(ctaBtn);
 
             card.appendChild(body);
@@ -357,14 +357,14 @@ function hydrateLandingProducts(products)
     }
 }
 
-function addToBagFromLanding(productId)
+function addToBagFromLanding(productId, buttonEl)
 {
     if (!userService || !userService.isLoggedIn())
     {
         showLoginForm();
         return;
     }
-    cartService.addToCart(productId);
+    cartService.addToCart(productId, buttonEl);
 }
 
 function openProfileOrLogin()
